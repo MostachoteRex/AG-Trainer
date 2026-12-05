@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AG TRAINER 360° V4 - evaluación, prescripción, control y seguimiento del entrenamiento">
+<title>AG TRAINER 360° V4</title>
+<style>
+:root{
+  --bg:#07111f;--panel:#0d1a2b;--panel2:#10213a;--line:#22344e;
+  --txt:#e8eef7;--muted:#94a3b8;--green:#34d399;--amber:#fbbf24;
+  --red:#fb7185;--blue:#38bdf8;--purple:#c084fc;--shadow:0 14px 40px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#06101d,#09182a 50%,#07111f);color:var(--txt);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:18px}
+header{background:linear-gradient(135deg,#0c1c31,#0b1627);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:20}
+.brand{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}.brand h1{margin:0;font-size:24px;letter-spacing:.3px}.brand p{margin:6px 0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#10213a;color:var(--txt);padding:9px 13px;border-radius:10px;font-weight:700}
+.btn:hover{filter:brightness(1.15)}.btn.primary{background:#0f766e;border-color:#1fae9b}.btn.blue{background:#075985;border-color:#1689bd}
+.btn.warn{background:#7c5410;border-color:#b37a15}.btn.danger{background:#7f1d32;border-color:#a92f49}.btn.ghost{background:transparent}
+.tabs{display:flex;gap:6px;overflow:auto;margin-top:18px}.tab{border:1px solid var(--line);background:#0a1728;color:var(--muted);padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}.tab.active{color:#fff;background:#10213a;border-bottom-color:var(--blue)}
+main{margin-top:14px}.section{display:none}.section.active{display:block}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:rgba(13,26,43,.94);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.card h2,.card h3{margin:0 0 12px}.sub{color:var(--muted);font-size:12px}
+label{display:block;color:#cbd5e1;font-weight:700;font-size:12px;margin-bottom:5px}.field{margin-bottom:11px}
+input,select,textarea{width:100%;background:#081526;border:1px solid #2a405d;color:var(--txt);border-radius:9px;padding:9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(56,189,248,.1)}
+textarea{min-height:80px;resize:vertical}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.metric{font-size:26px;font-weight:900}.small{font-size:12px}.muted{color:var(--muted)}
+.kpi{background:#091729;border:1px solid var(--line);border-radius:12px;padding:13px}.kpi .label{color:var(--muted);font-size:11px}.kpi .value{font-size:24px;font-weight:900;margin-top:3px}
+.success{color:var(--green)!important}.warning{color:var(--amber)!important}.danger{color:var(--red)!important}.info{color:var(--blue)!important}
+.badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:11px;color:#cbd5e1;background:#0a1728}.badge.green{color:var(--green);border-color:#24604e}.badge.red{color:var(--red);border-color:#6e2b3a}.badge.blue{color:var(--blue);border-color:#24506a}
+.decision{border:1px solid var(--line);border-radius:12px;padding:15px;background:#091729}.decision h3{font-size:20px}
+.toolbar{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:9px;border-bottom:1px solid #1d2e46;text-align:left;font-size:12px}th{background:#10213a;color:#cbd5e1}tr:last-child td{border-bottom:0}
+.exercise{border:1px solid var(--line);border-radius:12px;padding:12px;background:#091729}.exercise h3{margin:0 0 5px;font-size:15px}.exercise .meta{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.exercise.selected{border-color:var(--blue);box-shadow:0 0 0 1px rgba(56,189,248,.25)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}.body{position:relative;min-height:430px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at center,#112844,#081526 68%);overflow:hidden;display:flex;justify-content:center;align-items:center}
+.body svg{width:330px;max-width:90%;height:410px}.point{fill:#38bdf8;opacity:.8;cursor:pointer}.point:hover,.point:focus{opacity:1;stroke:#fff;stroke-width:2;outline:none}.point.sel{fill:#ef4444;opacity:1}.silhouette{fill:#172d49;stroke:#42607f;stroke-width:2}
+.timeline{display:grid;gap:9px}.event{border-left:3px solid var(--blue);padding:9px 12px;background:#091729;border-radius:0 10px 10px 0}.event .date{font-size:11px;color:var(--muted)}
+.notice{padding:11px 13px;border:1px solid #3b506b;background:#0b1b2e;border-radius:10px;color:#cbd5e1}
+.notice.warn{border-color:#775a1e}.notice.danger{border-color:#7c3040}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal.show{display:flex}.modalbox{background:#0c1b2d;border:1px solid var(--line);border-radius:15px;width:min(900px,100%);max-height:90vh;overflow:auto;padding:18px}
+.close{float:right}.hidden{display:none!important}
+.progress{height:8px;background:#15263d;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);padding:25px 5px;font-size:11px}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.map{grid-template-columns:1fr}}
+@media(max-width:700px){.app{padding:10px}.brand{flex-direction:column}.g2,.g3,.g4{grid-template-columns:1fr}.card{padding:12px}header{position:static}.actions{width:100%}.btn{flex:1}}
+#printReport{display:none;font:12px/1.45 Arial,sans-serif;color:#111;padding:8px}
+#printReport h1{font-size:18px;margin:0 0 4px}#printReport h2{font-size:14px;margin:14px 0 6px;border-bottom:1px solid #999;padding-bottom:3px}
+#printReport table{min-width:0;width:100%;border-collapse:collapse;margin-bottom:6px}
+#printReport th,#printReport td{border:1px solid #999;padding:4px 6px;font-size:11px;color:#111;background:#fff;text-align:left}
+#printReport th{background:#e5e7eb}#printReport .meta,#printReport .disc{color:#444;font-size:10.5px}
+@media print{body{background:#fff;color:#111}.app,.modal{display:none!important}#printReport{display:block!important}}
+.stepper{display:flex;gap:6px;margin-top:12px;overflow:auto}
+.step{flex:1;min-width:92px;text-align:center;font-size:11px;font-weight:700;padding:6px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:#0a1728;cursor:pointer}
+.step.done{color:var(--green);border-color:#24604e}.step.now{color:#fff;border-color:var(--blue);background:#10213a}
+.d-PROGRESAR{border-color:var(--green)!important;background:#06251c!important}.d-MANTENER{border-color:var(--amber)!important;background:#241d08!important}
+.d-REDUCIR,.d-DERIVAR{border-color:var(--red)!important;background:#2a0d15!important}
+@media(max-width:700px){.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0a1728;border-top:1px solid var(--line)}.tab{border-radius:10px;font-size:12px}.app{padding-bottom:88px}}
+.muscle{fill:url(#mg);opacity:.96;stroke:#5f1313;stroke-width:.7;cursor:pointer}.muscle:hover{filter:brightness(1.3)}.tendon{stroke:#f1d9cf;stroke-width:1;fill:none;opacity:.75;pointer-events:none}#muscleName{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#cbd5e1;pointer-events:none}.muscle.weakm{fill:#f97316;opacity:.95}
+.point.weak{fill:#f97316;stroke:#fff;stroke-width:2.5;opacity:1}.body{perspective:900px}
+.viewbar{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}
+@keyframes spin360{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}.spin svg{animation:spin360 .7s ease-in-out}
+.logtbl input{width:100%;min-width:64px}
+#printReport .silhouette{fill:#e5e7eb;stroke:#6b7280}#printReport .muscle{fill:#fca5a5;opacity:1;stroke:#b91c1c}#printReport .tendon{stroke:#fff}#printReport .muscle.weakm{fill:#f97316}
+#printReport .point{fill:#94a3b8;opacity:1}#printReport .point.weak{fill:#ea580c}#printReport svg{width:150px;height:215px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div>
+      <h1>AG TRAINER 360° <span class="badge blue">V4 · MOTOR FUNCIONAL</span></h1>
+      <p>Evaluación → Decisión → Protocolo → Ejecución → Respuesta 24 h → Nueva decisión</p>
+      <p class="sub">Sistema de gestión de carga, tolerancia al ejercicio y seguimiento. No sustituye diagnóstico ni tratamiento médico.</p>
+    </div>
+    <div class="actions no-print">
+      <button class="btn primary" onclick="newCase()">Nuevo caso</button>
+      <button class="btn" onclick="saveCase()">Guardar</button>
+      <button class="btn" onclick="exportJSON()">Exportar JSON</button>
+      <label class="btn ghost" style="margin:0">Importar JSON<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)"></label>
+      <button class="btn blue" onclick="printReport()">Informe / PDF</button>
+    </div>
+  </div>
+  <div id="stepper" class="stepper no-print"></div>
+  <div class="tabs no-print">
+    <button class="tab active" data-tab="dashboard">01 Cliente & Motor</button>
+    <button class="tab" data-tab="map">02 Mapa corporal</button>
+    <button class="tab" data-tab="matrix">03 Matriz ejercicios</button>
+    <button class="tab" data-tab="protocol">04 Protocolo</button>
+    <button class="tab" data-tab="session">05 Sesión real</button>
+    <button class="tab" data-tab="follow">06 Respuesta 24 h</button>
+    <button class="tab" data-tab="history">07 Historial</button>
+    <button class="tab" data-tab="anthro">08 Antropometría</button>
+    <button class="tab" data-tab="nutrition">09 Nutrición</button>
+  </div>
+</header>
+
+<main>
+<section id="dashboard" class="section active">
+<div class="grid g3">
+  <div class="kpi"><div class="label">Dolor actual</div><div id="kpiPain" class="value">0/10</div></div>
+  <div class="kpi"><div class="label">Respuesta 24 h</div><div id="kpi24" class="value">--</div></div>
+  <div class="kpi"><div class="label">Decisión</div><div id="kpiDecision" class="value info">PENDIENTE</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card">
+<h2>Cliente</h2>
+<div class="grid g2">
+<div class="field"><label>Documento</label><input id="dni" placeholder="Sin autocompletado"></div>
+<div class="field"><label>Nombre completo</label><input id="name"></div>
+<div class="field"><label>Edad</label><input id="age" type="number" min="0"></div>
+<div class="field"><label>Objetivo</label><select id="goal"><option>Recomposición corporal</option><option>Hipertrofia</option><option>Fuerza</option><option>Rendimiento</option><option>Readaptación</option><option>Movilidad/control</option></select></div>
+<div class="field"><label>Región principal</label><select id="region"><option>hombro</option><option>columna_lumbar</option><option>cadera</option><option>rodilla</option><option>cervical</option><option>torácica</option><option>codo</option><option>muñeca</option><option>tobillo</option><option>pie</option></select></div>
+<div class="field"><label>Lado</label><select id="side"><option>Derecha</option><option>Izquierda</option><option>Bilateral</option><option>Central</option></select></div>
+<div class="field"><label>Limitación principal</label><select id="limitation"><option>Dolor/molestia</option><option>Rigidez</option><option>Control motor</option><option>Debilidad</option><option>Inestabilidad</option><option>Limitación de rango</option><option>Sin limitación relevante</option></select></div>
+<div class="field"><label>Movimiento/provocador</label><input id="provoker" placeholder="Ej. abducción > 90°"></div>
+</div>
+<div class="field"><label>Notas del caso</label><textarea id="notes"></textarea></div>
+</div>
+
+<div class="card">
+<h2>Evaluación actual</h2>
+<div class="grid g2">
+<div class="field"><label>Dolor durante ejercicio · 0-10</label><input id="pain" type="number" min="0" max="10" value="0"></div>
+<div class="field"><label>Respuesta 24 h · 0-10</label><input id="response24" type="number" min="0" max="10" value="0"></div>
+<div class="field"><label>ROM</label><select id="rom"><option>Completo</option><option>Leve limitado</option><option>Moderado limitado</option><option>Severo limitado</option></select></div>
+<div class="field"><label>Irritabilidad</label><select id="irritability"><option>Baja</option><option selected>Media</option><option>Alta</option></select></div>
+<div class="field"><label>Compensación</label><select id="compensation"><option>No</option><option>Leve</option><option>Marcada</option></select></div>
+<div class="field"><label>Función</label><select id="function"><option>Estable</option><option>Mejoró</option><option>Empeoró</option><option>Limitada</option></select></div>
+<div class="field"><label>Señales de seguridad</label><select id="redFlags"><option>No</option><option>Sí</option></select></div>
+<div class="field"><label>Fase</label><select id="phase"><option>Evaluación inicial</option><option>Control</option><option>Progresión</option><option>Deload</option><option>Retorno al entrenamiento</option></select></div>
+</div>
+<button class="btn primary" onclick="runDecision()">Analizar evaluación</button>
+<div id="decisionBox" class="decision" style="margin-top:12px">
+<h3>PENDIENTE</h3><p>Completa la evaluación y ejecuta el motor.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="map" class="section">
+<div class="card">
+<h2>Mapa muscular 360°</h2><div class="sub">Gira entre frente y espalda y selecciona una zona. Las zonas con síntoma «Debilidad» se resaltan en naranja y salen en el informe.</div>
+<div class="map">
+<div class="body">
+<div class="viewbar"><button class="btn primary" id="vbF" onclick="setView('F')">Frente</button><button class="btn" id="vbB" onclick="setView('B')">Espalda</button><button class="btn blue" onclick="spin360()">Girar 360°</button></div>
+<svg id="mapSvg" viewBox="0 0 300 430" aria-label="Mapa muscular">
+<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0584f"/><stop offset="1" stop-color="#8f1d1d"/></linearGradient></defs>
+<g id="vF">
+<circle class="silhouette" cx="150" cy="42" r="27"></circle>
+<path class="silhouette" d="M116 76 Q150 62 184 76 L205 128 L188 194 L181 270 L164 402 L136 402 L119 270 L112 194 L95 128Z"></path>
+<path class="silhouette" d="M96 92 L65 126 L47 208 L62 214 L91 154Z"></path>
+<path class="silhouette" d="M204 92 L235 126 L253 208 L238 214 L209 154Z"></path>
+<path class="silhouette" d="M128 397 L108 426 L138 426 L150 402Z"></path>
+<path class="silhouette" d="M172 397 L192 426 L162 426 L150 402Z"></path>
+<circle class="silhouette" cx="150" cy="42" r="27"></circle>
+<path class="silhouette" d="M116 76 Q150 62 184 76 L205 128 L188 194 L181 270 L164 402 L136 402 L119 270 L112 194 L95 128Z"></path>
+<path class="silhouette" d="M96 92 L65 126 L47 208 L62 214 L91 154Z"></path>
+<path class="silhouette" d="M204 92 L235 126 L253 208 L238 214 L209 154Z"></path>
+<path class="silhouette" d="M128 397 L108 426 L138 426 L150 402Z"></path>
+<path class="silhouette" d="M172 397 L192 426 L162 426 L150 402Z"></path>
+<ellipse class="silhouette" cx="52" cy="222" rx="7" ry="11" transform="rotate(-12 52 222)"/><ellipse class="silhouette" cx="248" cy="222" rx="7" ry="11" transform="rotate(12 248 222)"/><rect class="silhouette" x="141" y="62" width="18" height="18" rx="6"/>
+<path class="muscle" data-g="hombro" data-s="d" data-n="Trapecio" d="M148 64 C140 68 128 74 114 80 C122 88 134 94 148 96Z"><title>Trapecio</title></path><path class="muscle" data-g="hombro" data-s="i" data-n="Trapecio" transform="translate(300 0) scale(-1 1)" d="M148 64 C140 68 128 74 114 80 C122 88 134 94 148 96Z"><title>Trapecio</title></path><path class="muscle" data-g="hombro" data-s="d" data-n="Deltoides" d="M99 90 C86 92 72 106 66 124 L84 134 C90 120 100 110 114 104 C110 96 106 92 99 90Z"><title>Deltoides</title></path><path class="muscle" data-g="hombro" data-s="i" data-n="Deltoides" transform="translate(300 0) scale(-1 1)" d="M99 90 C86 92 72 106 66 124 L84 134 C90 120 100 110 114 104 C110 96 106 92 99 90Z"><title>Deltoides</title></path><path class="muscle" data-g="hombro" data-s="d" data-n="Pectoral mayor" d="M148 100 C138 98 124 100 114 106 C108 114 108 126 114 134 C124 140 138 136 148 128Z"><title>Pectoral mayor</title></path><path class="muscle" data-g="hombro" data-s="i" data-n="Pectoral mayor" transform="translate(300 0) scale(-1 1)" d="M148 100 C138 98 124 100 114 106 C108 114 108 126 114 134 C124 140 138 136 148 128Z"><title>Pectoral mayor</title></path><path class="muscle" data-g="lumbar" data-s="d" data-n="Serrato anterior" d="M112 136 C106 142 104 152 106 162 L116 158 C114 152 114 144 112 136Z"><title>Serrato anterior</title></path><path class="muscle" data-g="lumbar" data-s="i" data-n="Serrato anterior" transform="translate(300 0) scale(-1 1)" d="M112 136 C106 142 104 152 106 162 L116 158 C114 152 114 144 112 136Z"><title>Serrato anterior</title></path><path class="muscle" data-g="lumbar" data-s="d" data-n="Recto abdominal" d="M149 134 L137 134 C135 150 135 172 137 194 L149 198Z"><title>Recto abdominal</title></path><path class="muscle" data-g="lumbar" data-s="i" data-n="Recto abdominal" transform="translate(300 0) scale(-1 1)" d="M149 134 L137 134 C135 150 135 172 137 194 L149 198Z"><title>Recto abdominal</title></path><path class="muscle" data-g="lumbar" data-s="d" data-n="Oblicuo externo" d="M135 136 C125 140 117 152 115 172 C115 184 119 194 125 198 L135 194 C133 174 133 152 135 136Z"><title>Oblicuo externo</title></path><path class="muscle" data-g="lumbar" data-s="i" data-n="Oblicuo externo" transform="translate(300 0) scale(-1 1)" d="M135 136 C125 140 117 152 115 172 C115 184 119 194 125 198 L135 194 C133 174 133 152 135 136Z"><title>Oblicuo externo</title></path><path class="muscle" data-g="hombro codo" data-s="d" data-n="Bíceps braquial" d="M78 134 C72 146 66 160 62 174 L74 180 C80 166 86 150 90 140Z"><title>Bíceps braquial</title></path><path class="muscle" data-g="hombro codo" data-s="i" data-n="Bíceps braquial" transform="translate(300 0) scale(-1 1)" d="M78 134 C72 146 66 160 62 174 L74 180 C80 166 86 150 90 140Z"><title>Bíceps braquial</title></path><path class="muscle" data-g="codo" data-s="d" data-n="Flexores del antebrazo" d="M62 176 L50 210 L60 213 C68 200 76 190 80 178Z"><title>Flexores del antebrazo</title></path><path class="muscle" data-g="codo" data-s="i" data-n="Flexores del antebrazo" transform="translate(300 0) scale(-1 1)" d="M62 176 L50 210 L60 213 C68 200 76 190 80 178Z"><title>Flexores del antebrazo</title></path><path class="muscle" data-g="cadera" data-s="d" data-n="Glúteo medio" d="M118 198 C112 204 112 216 116 222 L124 214Z"><title>Glúteo medio</title></path><path class="muscle" data-g="cadera" data-s="i" data-n="Glúteo medio" transform="translate(300 0) scale(-1 1)" d="M118 198 C112 204 112 216 116 222 L124 214Z"><title>Glúteo medio</title></path><path class="muscle" data-g="cadera" data-s="d" data-n="Tensor de la fascia lata" d="M122 206 C120 214 120 224 122 232 L128 226Z"><title>Tensor de la fascia lata</title></path><path class="muscle" data-g="cadera" data-s="i" data-n="Tensor de la fascia lata" transform="translate(300 0) scale(-1 1)" d="M122 206 C120 214 120 224 122 232 L128 226Z"><title>Tensor de la fascia lata</title></path><path class="muscle" data-g="cadera rodilla" data-s="d" data-n="Sartorio" d="M132 204 C140 226 146 250 150 280 L145 282 C137 254 129 228 124 208Z"><title>Sartorio</title></path><path class="muscle" data-g="cadera rodilla" data-s="i" data-n="Sartorio" transform="translate(300 0) scale(-1 1)" d="M132 204 C140 226 146 250 150 280 L145 282 C137 254 129 228 124 208Z"><title>Sartorio</title></path><path class="muscle" data-g="cadera rodilla" data-s="d" data-n="Vasto lateral" d="M117 214 C114 240 118 270 124 296 L134 296 C134 270 130 240 129 214Z"><title>Vasto lateral</title></path><path class="muscle" data-g="cadera rodilla" data-s="i" data-n="Vasto lateral" transform="translate(300 0) scale(-1 1)" d="M117 214 C114 240 118 270 124 296 L134 296 C134 270 130 240 129 214Z"><title>Vasto lateral</title></path><path class="muscle" data-g="cadera rodilla" data-s="d" data-n="Recto femoral" d="M130 212 C134 240 136 270 138 292 L146 292 C146 266 144 240 142 212Z"><title>Recto femoral</title></path><path class="muscle" data-g="cadera rodilla" data-s="i" data-n="Recto femoral" transform="translate(300 0) scale(-1 1)" d="M130 212 C134 240 136 270 138 292 L146 292 C146 266 144 240 142 212Z"><title>Recto femoral</title></path><path class="muscle" data-g="rodilla" data-s="d" data-n="Vasto medial" d="M144 262 C148 274 150 286 148 302 L140 302 C138 288 138 274 140 262Z"><title>Vasto medial</title></path><path class="muscle" data-g="rodilla" data-s="i" data-n="Vasto medial" transform="translate(300 0) scale(-1 1)" d="M144 262 C148 274 150 286 148 302 L140 302 C138 288 138 274 140 262Z"><title>Vasto medial</title></path><path class="muscle" data-g="cadera" data-s="d" data-n="Aductores" d="M144 214 L150 214 L150 258 C146 250 144 232 144 214Z"><title>Aductores</title></path><path class="muscle" data-g="cadera" data-s="i" data-n="Aductores" transform="translate(300 0) scale(-1 1)" d="M144 214 L150 214 L150 258 C146 250 144 232 144 214Z"><title>Aductores</title></path><path class="muscle" data-g="tobillo" data-s="d" data-n="Tibial anterior" d="M130 316 C128 344 130 372 134 396 L140 396 C142 372 142 344 142 316Z"><title>Tibial anterior</title></path><path class="muscle" data-g="tobillo" data-s="i" data-n="Tibial anterior" transform="translate(300 0) scale(-1 1)" d="M130 316 C128 344 130 372 134 396 L140 396 C142 372 142 344 142 316Z"><title>Tibial anterior</title></path><path class="muscle" data-g="tobillo" data-s="d" data-n="Gemelo (lateral)" d="M123 318 C121 340 125 366 130 390 L132 390 C132 366 130 340 129 318Z"><title>Gemelo (lateral)</title></path><path class="muscle" data-g="tobillo" data-s="i" data-n="Gemelo (lateral)" transform="translate(300 0) scale(-1 1)" d="M123 318 C121 340 125 366 130 390 L132 390 C132 366 130 340 129 318Z"><title>Gemelo (lateral)</title></path>
+<path class="tendon" d="M137 148 L149 148 M137 162 L149 162 M137 176 L149 176 M150 100 L150 198"/><path class="tendon" transform="translate(300 0) scale(-1 1)" d="M137 148 L149 148 M137 162 L149 162 M137 176 L149 176"/>
+</g>
+<g id="vB" style="display:none">
+<circle class="silhouette" cx="150" cy="42" r="27"></circle>
+<path class="silhouette" d="M116 76 Q150 62 184 76 L205 128 L188 194 L181 270 L164 402 L136 402 L119 270 L112 194 L95 128Z"></path>
+<path class="silhouette" d="M96 92 L65 126 L47 208 L62 214 L91 154Z"></path>
+<path class="silhouette" d="M204 92 L235 126 L253 208 L238 214 L209 154Z"></path>
+<path class="silhouette" d="M128 397 L108 426 L138 426 L150 402Z"></path>
+<path class="silhouette" d="M172 397 L192 426 L162 426 L150 402Z"></path>
+<circle class="silhouette" cx="150" cy="42" r="27"></circle>
+<path class="silhouette" d="M116 76 Q150 62 184 76 L205 128 L188 194 L181 270 L164 402 L136 402 L119 270 L112 194 L95 128Z"></path>
+<path class="silhouette" d="M96 92 L65 126 L47 208 L62 214 L91 154Z"></path>
+<path class="silhouette" d="M204 92 L235 126 L253 208 L238 214 L209 154Z"></path>
+<path class="silhouette" d="M128 397 L108 426 L138 426 L150 402Z"></path>
+<path class="silhouette" d="M172 397 L192 426 L162 426 L150 402Z"></path>
+<ellipse class="silhouette" cx="52" cy="222" rx="7" ry="11" transform="rotate(-12 52 222)"/><ellipse class="silhouette" cx="248" cy="222" rx="7" ry="11" transform="rotate(12 248 222)"/><rect class="silhouette" x="141" y="62" width="18" height="18" rx="6"/>
+<path class="muscle" data-g="hombro" data-s="i" data-n="Trapecio" d="M150 64 C140 70 126 76 112 82 L120 104 C128 126 140 146 150 162Z"><title>Trapecio</title></path><path class="muscle" data-g="hombro" data-s="d" data-n="Trapecio" transform="translate(300 0) scale(-1 1)" d="M150 64 C140 70 126 76 112 82 L120 104 C128 126 140 146 150 162Z"><title>Trapecio</title></path><path class="muscle" data-g="hombro" data-s="i" data-n="Deltoides posterior" d="M99 90 C86 92 72 106 66 124 L84 134 C90 120 100 110 114 104 C110 96 106 92 99 90Z"><title>Deltoides posterior</title></path><path class="muscle" data-g="hombro" data-s="d" data-n="Deltoides posterior" transform="translate(300 0) scale(-1 1)" d="M99 90 C86 92 72 106 66 124 L84 134 C90 120 100 110 114 104 C110 96 106 92 99 90Z"><title>Deltoides posterior</title></path><path class="muscle" data-g="hombro" data-s="i" data-n="Infraespinoso y redondo" d="M114 106 C112 116 114 126 122 130 L134 122 C130 112 124 106 114 106Z"><title>Infraespinoso y redondo</title></path><path class="muscle" data-g="hombro" data-s="d" data-n="Infraespinoso y redondo" transform="translate(300 0) scale(-1 1)" d="M114 106 C112 116 114 126 122 130 L134 122 C130 112 124 106 114 106Z"><title>Infraespinoso y redondo</title></path><path class="muscle" data-g="hombro lumbar" data-s="i" data-n="Dorsal ancho" d="M120 134 C116 152 118 176 128 196 L146 190 C138 170 132 152 134 130Z"><title>Dorsal ancho</title></path><path class="muscle" data-g="hombro lumbar" data-s="d" data-n="Dorsal ancho" transform="translate(300 0) scale(-1 1)" d="M120 134 C116 152 118 176 128 196 L146 190 C138 170 132 152 134 130Z"><title>Dorsal ancho</title></path><path class="muscle" data-g="hombro codo" data-s="i" data-n="Tríceps braquial" d="M78 134 C72 146 66 160 62 174 L74 180 C80 166 86 150 90 140Z"><title>Tríceps braquial</title></path><path class="muscle" data-g="hombro codo" data-s="d" data-n="Tríceps braquial" transform="translate(300 0) scale(-1 1)" d="M78 134 C72 146 66 160 62 174 L74 180 C80 166 86 150 90 140Z"><title>Tríceps braquial</title></path><path class="muscle" data-g="codo" data-s="i" data-n="Extensores del antebrazo" d="M62 176 L50 210 L60 213 C68 200 76 190 80 178Z"><title>Extensores del antebrazo</title></path><path class="muscle" data-g="codo" data-s="d" data-n="Extensores del antebrazo" transform="translate(300 0) scale(-1 1)" d="M62 176 L50 210 L60 213 C68 200 76 190 80 178Z"><title>Extensores del antebrazo</title></path><path class="muscle" data-g="lumbar" data-s="i" data-n="Erector de la columna" d="M149 162 C142 168 140 182 142 200 L149 202Z"><title>Erector de la columna</title></path><path class="muscle" data-g="lumbar" data-s="d" data-n="Erector de la columna" transform="translate(300 0) scale(-1 1)" d="M149 162 C142 168 140 182 142 200 L149 202Z"><title>Erector de la columna</title></path><path class="muscle" data-g="cadera" data-s="i" data-n="Glúteo medio" d="M118 198 C112 206 112 218 118 226 L132 214 C128 204 124 198 118 198Z"><title>Glúteo medio</title></path><path class="muscle" data-g="cadera" data-s="d" data-n="Glúteo medio" transform="translate(300 0) scale(-1 1)" d="M118 198 C112 206 112 218 118 226 L132 214 C128 204 124 198 118 198Z"><title>Glúteo medio</title></path><path class="muscle" data-g="cadera" data-s="i" data-n="Glúteo mayor" d="M133 208 C123 214 119 228 125 244 C133 250 144 246 149 238 L149 212 C144 208 138 206 133 208Z"><title>Glúteo mayor</title></path><path class="muscle" data-g="cadera" data-s="d" data-n="Glúteo mayor" transform="translate(300 0) scale(-1 1)" d="M133 208 C123 214 119 228 125 244 C133 250 144 246 149 238 L149 212 C144 208 138 206 133 208Z"><title>Glúteo mayor</title></path><path class="muscle" data-g="cadera rodilla" data-s="i" data-n="Bíceps femoral" d="M122 248 C118 268 120 290 126 308 L136 306 C136 284 134 264 134 248Z"><title>Bíceps femoral</title></path><path class="muscle" data-g="cadera rodilla" data-s="d" data-n="Bíceps femoral" transform="translate(300 0) scale(-1 1)" d="M122 248 C118 268 120 290 126 308 L136 306 C136 284 134 264 134 248Z"><title>Bíceps femoral</title></path><path class="muscle" data-g="cadera rodilla" data-s="i" data-n="Semitendinoso y semimembranoso" d="M137 248 C139 270 141 288 141 306 L149 306 C150 286 150 266 149 248Z"><title>Semitendinoso y semimembranoso</title></path><path class="muscle" data-g="cadera rodilla" data-s="d" data-n="Semitendinoso y semimembranoso" transform="translate(300 0) scale(-1 1)" d="M137 248 C139 270 141 288 141 306 L149 306 C150 286 150 266 149 248Z"><title>Semitendinoso y semimembranoso</title></path><path class="muscle" data-g="tobillo" data-s="i" data-n="Gastrocnemio lateral" d="M126 320 C124 338 128 360 134 382 L142 380 C142 358 142 338 140 320Z"><title>Gastrocnemio lateral</title></path><path class="muscle" data-g="tobillo" data-s="d" data-n="Gastrocnemio lateral" transform="translate(300 0) scale(-1 1)" d="M126 320 C124 338 128 360 134 382 L142 380 C142 358 142 338 140 320Z"><title>Gastrocnemio lateral</title></path><path class="muscle" data-g="tobillo" data-s="i" data-n="Gastrocnemio medial" d="M142 320 C143 340 145 360 149 382 L150 380 C150 358 150 338 150 320Z"><title>Gastrocnemio medial</title></path><path class="muscle" data-g="tobillo" data-s="d" data-n="Gastrocnemio medial" transform="translate(300 0) scale(-1 1)" d="M142 320 C143 340 145 360 149 382 L150 380 C150 358 150 338 150 320Z"><title>Gastrocnemio medial</title></path><path class="muscle" data-g="tobillo" data-s="i" data-n="Sóleo" d="M130 372 C130 384 132 392 134 398 L140 398 C142 390 142 382 142 372Z"><title>Sóleo</title></path><path class="muscle" data-g="tobillo" data-s="d" data-n="Sóleo" transform="translate(300 0) scale(-1 1)" d="M130 372 C130 384 132 392 134 398 L140 398 C142 390 142 382 142 372Z"><title>Sóleo</title></path>
+
+</g>
+</svg>
+<div id="muscleName">Toca un músculo para ver su nombre</div>
+</div>
+<div>
+<div class="card" style="margin:0">
+<h3>Zona seleccionada</h3>
+<div id="zoneInfo" class="notice">Ninguna. Selecciona un punto.</div>
+<div class="grid g2" style="margin-top:12px">
+<div class="field"><label>Síntoma</label><select id="zoneSymptom"><option>Dolor</option><option>Rigidez</option><option>Debilidad</option><option>Control motor</option><option>Sin síntoma</option></select></div>
+<div class="field"><label>Tolerancia</label><select id="zoneTolerance"><option>Alta</option><option>Media</option><option>Baja</option></select></div>
+</div>
+<button class="btn primary" onclick="saveZone()">Guardar hallazgo de zona</button>
+</div>
+<div class="card">
+<h3>Hallazgos registrados</h3><div id="zoneList"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="matrix" class="section">
+<div class="card">
+<div class="toolbar"><div><h2>Matriz de ejercicios</h2><div class="sub">Biblioteca central para seleccionar, dosificar y progresar ejercicios.</div></div><div class="row"><input id="exerciseSearch" placeholder="Buscar ejercicio..." oninput="renderExercises()"><button class="btn primary" onclick="openExerciseModal()">+ Ejercicio</button></div></div>
+<div id="exerciseGrid" class="grid g3"></div>
+</div>
+</section>
+
+<section id="protocol" class="section">
+<div class="card">
+<div class="toolbar"><div><h2>Protocolo activo</h2><div class="sub">Esto es lo prescrito. La ejecución real se registra en la siguiente etapa.</div></div><div class="row"><button class="btn primary" onclick="generateProtocol()">Generar desde decisión</button><button class="btn blue" onclick="applyDecision()">Aplicar decisión</button></div></div>
+<div id="protocolNotice" class="notice">No hay ejercicios en el protocolo.</div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>RIR</th><th>RPE</th><th>Carga</th><th>Tempo</th><th>Descanso</th><th>ROM</th><th>Acción</th></tr></thead><tbody id="protocolBody"></tbody></table></div>
+</div>
+</section>
+
+<section id="session" class="section">
+<div class="card">
+<h2>Sesión ejecutada</h2><div class="sub">No se copia el protocolo. Aquí se registra lo que realmente ocurrió.</div>
+<div class="tablewrap"><table><thead><tr><th>Ejercicio</th><th>Series realizadas</th><th>Reps reales</th><th>Carga real</th><th>RIR real</th><th>RPE</th><th>Dolor</th><th>Técnica</th><th>Observación</th></tr></thead><tbody id="sessionBody"></tbody></table></div>
+<button class="btn primary" style="margin-top:12px" onclick="saveSession()">Guardar sesión y cerrar ejecución</button>
+</div>
+<div class="card"><h2>Libreta de cargas</h2><div class="sub">Registro libre y editable de series, repeticiones y peso. Toca cualquier celda para corregirla. 🏆 marca la mayor carga por ejercicio.</div>
+<div class="grid g4" style="margin-top:10px"><div class="field"><label for="lbDate">Fecha</label><input id="lbDate" type="date"></div><div class="field"><label for="lbEx">Ejercicio</label><input id="lbEx" list="lbExList"><datalist id="lbExList"></datalist></div><div class="field"><label for="lbSets">Series</label><input id="lbSets" type="number" min="1" max="20" value="3"></div><div class="field"><label for="lbReps">Reps</label><input id="lbReps" type="number" min="1" max="200" value="10"></div><div class="field"><label for="lbLoad">Peso kg</label><input id="lbLoad" type="number" min="0" max="1000" step=".5" value="0"></div><div class="field" style="grid-column:span 3"><label for="lbNote">Nota</label><input id="lbNote"></div></div>
+<div class="row"><button class="btn primary" onclick="addLog()">Añadir registro</button><button class="btn" onclick="importLastSession()">Copiar última sesión</button></div>
+<div class="tablewrap" style="margin-top:12px"><table class="logtbl"><thead><tr><th>Fecha</th><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Peso kg</th><th>Volumen kg</th><th>Nota</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+</section>
+
+<section id="follow" class="section">
+<div class="card">
+<h2>Respuesta 24 horas</h2>
+<div class="grid g3">
+<div class="field"><label>Dolor 24 h · 0-10</label><input id="followPain" type="number" min="0" max="10"></div>
+<div class="field"><label>Función 24 h</label><select id="followFunction"><option>Mejoró</option><option>Estable</option><option>Limitada</option><option>Empeoró</option></select></div>
+<div class="field"><label>Recuperación</label><select id="recovery"><option>Buena</option><option>Aceptable</option><option>Mala</option></select></div>
+</div>
+<div class="field"><label>Respuesta subjetiva</label><textarea id="followNotes" placeholder="Sueño, rigidez, fatiga, respuesta local, tolerancia..."></textarea></div>
+<button class="btn primary" onclick="close24h()">Cerrar respuesta 24 h y generar nueva decisión</button>
+<div id="followDecision" class="decision" style="margin-top:12px"><h3>PENDIENTE</h3><p>Registra la respuesta para actualizar el ciclo.</p></div>
+</div>
+</section>
+
+<section id="history" class="section">
+<div class="card"><h2>Evolución del dolor</h2><div id="painChart"></div></div>
+<div class="card"><h2>Casos guardados</h2><div class="sub">Se archivan por documento al guardar, importar o crear un caso nuevo. Cargar un caso es siempre una acción explícita.</div><div id="caseList" class="timeline" style="margin-top:10px"></div></div>
+<div class="card">
+<div class="toolbar"><div><h2>Historial longitudinal</h2><div class="sub">Cada evaluación, sesión y decisión queda como evento. No se sobrescribe.</div></div><button class="btn" onclick="clearHistory()">Borrar historial local</button></div>
+<div id="timeline" class="timeline"></div>
+</div>
+</section>
+
+<section id="anthro" class="section">
+<div class="card">
+<h2>Antropometría</h2>
+<div class="grid g4">
+<div class="field"><label>Peso kg</label><input id="weight" type="number" step=".1"></div>
+<div class="field"><label>Estatura cm</label><input id="height" type="number" step=".1"></div>
+<div class="field"><label>Cintura cm</label><input id="waist" type="number" step=".1"></div>
+<div class="field"><label>Cadera cm</label><input id="hip" type="number" step=".1"></div>
+</div>
+<button class="btn primary" onclick="saveAnthro()">Guardar medición</button>
+<div id="anthroResult" class="notice" style="margin-top:12px"></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Fecha</th><th>Peso</th><th>Estatura</th><th>IMC*</th><th>Cintura</th><th>Cadera</th></tr></thead><tbody id="anthroBody"></tbody></table></div>
+<div class="sub" style="margin-top:8px">* El IMC es un indicador de contexto, no una medida directa de composición corporal.</div>
+</div>
+</section>
+
+<section id="nutrition" class="section">
+<div class="card"><h2>Calculadora de grasa corporal y macros</h2><div class="sub">Si dejas un campo vacío usa la última medición de Antropometría y la edad del cliente.</div>
+<div class="grid g4" style="margin-top:10px">
+<div class="field"><label for="ncSex">Sexo</label><select id="ncSex"><option value="F">Mujer</option><option value="M">Hombre</option></select></div>
+<div class="field"><label for="ncAge">Edad</label><input id="ncAge" type="number" min="18" max="100"></div>
+<div class="field"><label for="ncH">Estatura cm</label><input id="ncH" type="number" step=".1"></div>
+<div class="field"><label for="ncW">Peso kg</label><input id="ncW" type="number" step=".1"></div>
+<div class="field"><label for="ncNeck">Cuello cm</label><input id="ncNeck" type="number" step=".1"></div>
+<div class="field"><label for="ncWaist">Cintura cm</label><input id="ncWaist" type="number" step=".1"></div>
+<div class="field"><label for="ncHip">Cadera cm (mujer)</label><input id="ncHip" type="number" step=".1"></div>
+<div class="field"><label for="ncAct">Actividad</label><select id="ncAct"><option value="1.2">Sedentaria</option><option value="1.375" selected>Ligera (1-3 d/sem)</option><option value="1.55">Moderada (3-5 d/sem)</option><option value="1.725">Alta (6-7 d/sem)</option></select></div>
+<div class="field"><label for="ncPhase">Fase</label><select id="ncPhase" onchange="setVal('ncPct',{def:15,man:0,vol:7.5}[this.value])"><option value="def">Déficit</option><option value="man">Mantenimiento</option><option value="vol">Volumen moderado</option></select></div>
+<div class="field"><label for="ncPct">Ajuste % (déficit 5-25, volumen 5-10)</label><input id="ncPct" type="number" step=".5" value="15"></div>
+</div>
+<div class="row"><button class="btn primary" onclick="calcNutrition()">Calcular</button><button class="btn" onclick="applyCalc()">Aplicar al objetivo nutricional</button></div>
+<div id="ncOut" class="notice" style="margin-top:12px">Introduce los datos y pulsa Calcular.</div></div>
+<div class="card">
+<h2>Nutrición</h2>
+<div class="grid g4">
+<div class="field"><label>Calorías objetivo</label><input id="kcal" type="number"></div>
+<div class="field"><label>Proteína g</label><input id="protein" type="number"></div>
+<div class="field"><label>Carbohidratos g</label><input id="carbs" type="number"></div>
+<div class="field"><label>Grasas g</label><input id="fats" type="number"></div>
+</div>
+<button class="btn primary" onclick="saveNutrition()">Guardar objetivo nutricional</button>
+<div id="macroResult" class="notice" style="margin-top:12px"></div>
+</div>
+</section>
+</main>
+<footer>AG TRAINER 360° V4 · Datos almacenados localmente en este navegador. Realiza exportaciones JSON como respaldo.</footer>
+</div>
+
+<div id="printReport"></div>
+
+<div id="exerciseModal" class="modal">
+<div class="modalbox">
+<button class="btn close" onclick="closeExerciseModal()">Cerrar</button>
+<h2 id="exerciseModalTitle">Nuevo ejercicio</h2>
+<input type="hidden" id="exId">
+<div class="grid g2">
+<div class="field"><label>Nombre</label><input id="exName"></div>
+<div class="field"><label>Patrón</label><input id="exPattern" placeholder="empuje, tracción, sentadilla..."></div>
+<div class="field"><label>Región</label><select id="exRegion"><option value="hombro">Hombro</option><option value="columna_lumbar">Columna lumbar</option><option value="cadera">Cadera</option><option value="rodilla">Rodilla</option><option value="cervical">Cervical</option><option value="torácica">Torácica</option><option value="codo">Codo</option><option value="muñeca">Muñeca</option><option value="tobillo">Tobillo</option><option value="pie">Pie</option></select></div>
+<div class="field"><label>Musculatura</label><input id="exMuscles" placeholder="deltoides, tríceps..."></div>
+<div class="field"><label>Nivel</label><select id="exLevel"><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select></div>
+<div class="field"><label>Demanda estabilidad</label><select id="exStability"><option>Baja</option><option>Media</option><option>Alta</option></select></div>
+<div class="field"><label>Rango inicial</label><input id="exRange" placeholder="0-60°"></div>
+<div class="field"><label>Restricciones</label><input id="exRestrictions" placeholder="dolor_abduccion, irritabilidad_alta"></div>
+</div>
+<button class="btn primary" onclick="saveExercise()">Guardar ejercicio</button>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const KEY="AGTRAINER360_V4";
+const seedExercises=[
+{id:"EX001",nombre:"Elevación lateral con mancuerna",patron:"abducción hombro",region:"hombro",muscles:"deltoides lateral",level:"Intermedio",stability:"Media",range:"0-60°",restrictions:"dolor_abduccion, irritabilidad_alta"},
+{id:"EX002",nombre:"Remo con apoyo de pecho",patron:"tracción horizontal",region:"hombro",muscles:"dorsal, romboides, trapecio",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_hombro_agudo"},
+{id:"EX003",nombre:"Isométrico de rotación externa",patron:"rotación hombro",region:"hombro",muscles:"manguito rotador",level:"Principiante",stability:"Baja",range:"posición neutra",restrictions:"dolor_agudo_no_tolerable"},
+{id:"EX004",nombre:"Sentadilla a caja",patron:"sentadilla",region:"rodilla",muscles:"cuádriceps, glúteo",level:"Principiante",stability:"Media",range:"tolerado",restrictions:"dolor_rodilla_alto"},
+{id:"EX005",nombre:"Puente de glúteos",patron:"extensión cadera",region:"cadera",muscles:"glúteo mayor",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_cadera_agudo"},
+{id:"EX006",nombre:"Bird dog",patron:"anti-rotación",region:"columna_lumbar",muscles:"core, glúteo",level:"Principiante",stability:"Media",range:"tolerado",restrictions:"síntoma_neurológico"},
+{id:"EX007",nombre:"Press de pecho con mancuernas",patron:"empuje horizontal",region:"hombro",muscles:"pectoral, tríceps, deltoides",level:"Intermedio",stability:"Media",range:"tolerado",restrictions:"dolor_hombro_alto"},
+{id:"EX008",nombre:"Jalón al pecho",patron:"tracción vertical",region:"hombro",muscles:"dorsal, bíceps",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_hombro_alto"},
+{id:"EX009",nombre:"Retracción cervical (chin tuck) en supino",patron:"control cervical profundo",region:"cervical",muscles:"flexores cervicales profundos",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"síntoma_neurológico"},
+{id:"EX010",nombre:"Apertura en libro abierto",patron:"rotación torácica",region:"torácica",muscles:"oblicuos, romboides",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_costal_agudo"},
+{id:"EX011",nombre:"Isométrico de extensores de muñeca",patron:"isometría codo",region:"codo",muscles:"extensores de muñeca",level:"Principiante",stability:"Baja",range:"posición neutra",restrictions:"dolor_agudo_no_tolerable"},
+{id:"EX012",nombre:"Movilidad activa de muñeca",patron:"movilidad muñeca",region:"muñeca",muscles:"flexores y extensores de muñeca",level:"Principiante",stability:"Baja",range:"rango libre sin dolor",restrictions:"dolor_agudo_no_tolerable"},
+{id:"EX013",nombre:"Elevación de talones a dos apoyos",patron:"extensión tobillo",region:"tobillo",muscles:"gastrocnemio, sóleo",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_agudo_no_tolerable"},
+{id:"EX014",nombre:"Pie corto (short foot)",patron:"control del arco",region:"pie",muscles:"intrínsecos del pie",level:"Principiante",stability:"Baja",range:"tolerado",restrictions:"dolor_agudo_no_tolerable"}
+];
+
+let state=loadState();
+
+function blankState(){
+return {
+ client:{dni:"",name:"",age:"",goal:"Recomposición corporal",region:"hombro",side:"Derecha",limitation:"Dolor/molestia",provoker:"",notes:"",phase:"Evaluación inicial"},
+ assessment:{pain:0,response24:0,rom:"Completo",irritability:"Media",compensation:"No",function:"Estable",redFlags:"No"},
+ zones:[], decision:{type:"PENDIENTE",reason:"",action:"",score:0},
+ exercises:[...seedExercises], protocol:[], sessions:[], followups:[], history:[], anthro:[], nutrition:{},logbook:[],
+ currentSession:null,protocolApplied:null
+};}
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));return x?mergeState(x):blankState()}catch(e){return blankState()}}
+function mergeState(x){
+ const b=blankState();if(!x||typeof x!=="object"||Array.isArray(x))return b;
+ const arr=v=>Array.isArray(v)?v:[],obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+ return {...b,...x,
+  client:{...b.client,...obj(x.client)},assessment:{...b.assessment,...obj(x.assessment)},nutrition:{...b.nutrition,...obj(x.nutrition)},decision:{...b.decision,...obj(x.decision)},
+  zones:arr(x.zones),protocol:arr(x.protocol),sessions:arr(x.sessions),followups:arr(x.followups),history:arr(x.history),
+  exercises:Array.isArray(x.exercises)?x.exercises.filter(e=>e&&e.id&&e.nombre):[...seedExercises],
+  anthro:arr(x.anthro).map(a=>({...a,bmi:n(a.bmi)||((n(a.weight)&&n(a.height))?n(a.weight)/((n(a.height)/100)**2):0)})),
+  selectedZone:null,currentSession:null,logbook:arr(x.logbook).filter(r=>r&&typeof r==="object")};
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){if(!persist.warned){persist.warned=true;alert("No se pudo guardar en este navegador (almacenamiento bloqueado o lleno). Exporta un JSON como respaldo.")}return false}}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function n(v){v=Number(v);return Number.isFinite(v)?v:0}
+function nr(s){return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function val(id){return document.getElementById(id)?.value??""}
+function setVal(id,v){if(document.getElementById(id))document.getElementById(id).value=v??""}
+function today(){return new Date().toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"})}
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab)));
+function showTab(id){
+ document.querySelectorAll(".tab").forEach(t=>{t.classList.toggle("active",t.dataset.tab===id);t.setAttribute("aria-selected",t.dataset.tab===id)});
+ document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
+ if(id==="matrix")renderExercises(); if(id==="protocol")renderProtocol(); if(id==="session")renderSession(); if(id==="history"){renderHistory();renderCases()} if(id==="anthro")renderAnthro(); if(id==="nutrition")renderNutrition(); if(id==="map")renderZones();
+ renderStepper();window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function syncFormToState(){
+ state.client={dni:val("dni"),name:val("name"),age:val("age"),goal:val("goal"),region:val("region"),side:val("side"),limitation:val("limitation"),provoker:val("provoker"),notes:val("notes"),phase:val("phase")};
+ state.assessment={pain:clamp(+val("pain")||0,0,10),response24:clamp(+val("response24")||0,0,10),rom:val("rom"),irritability:val("irritability"),compensation:val("compensation"),function:val("function"),redFlags:val("redFlags")};
+}
+function loadForm(){
+ const c=state.client,a=state.assessment;
+ Object.entries(c).forEach(([k,v])=>setVal(k,v)); Object.entries(a).forEach(([k,v])=>setVal(k,v));
+ updateKPIs();
+}
+function updateKPIs(){renderStepper();
+ const a=state.assessment;setValText("kpiPain",`${a.pain}/10`);setValText("kpi24",a.response24?`${a.response24}/10`:"--");setValText("kpiDecision",state.decision.type);
+ document.getElementById("kpiDecision").className="value "+decisionClass(state.decision.type);
+}
+function setValText(id,text){const e=document.getElementById(id);if(e)e.textContent=text}
+function decisionClass(d){return d==="PROGRESAR"?"success":(d==="REDUCIR"||d==="DERIVAR")?"danger":d==="MANTENER"?"warning":"info"}
+
+function runDecision(){
+ syncFormToState();
+ const a=state.assessment;
+ let d="MANTENER",reason="La tolerancia actual no justifica progresar todavía.",action="Mantener la dosis y reevaluar respuesta durante y después de la sesión.",score=50;
+ if(a.redFlags==="Sí"){d="DERIVAR";reason="Se registró una señal de seguridad. La progresión automática queda bloqueada.";action="No progresar carga. Documentar el hallazgo y recomendar valoración profesional.";score=100}
+ else if(a.pain>=7||a.response24>=7||a.function==="Empeoró"||a.compensation==="Marcada"){d="REDUCIR";reason="La respuesta o la ejecución indican que la exposición supera la tolerancia disponible.";action="Reducir una variable principal, preferiblemente 20-30% de volumen o rango/carga, y reevaluar.";score=80}
+ else if(a.pain<=3&&a.response24<=3&&a.function==="Mejoró"&&a.compensation==="No"&&a.irritability!=="Alta"){d="PROGRESAR";reason="La respuesta durante y después del estímulo es compatible con aumentar gradualmente la exposición.";action="Progresar una sola variable: rango, repeticiones, carga o volumen.";score=20}
+ state.decision={id:uid(),type:d,reason,action,score,at:today()};
+ renderDecision();addHistory("Evaluación + decisión",`${d}: ${reason}`);
+ persist();
+}
+function renderDecision(){
+ const d=state.decision;document.getElementById("decisionBox").className="decision d-"+d.type;
+ document.getElementById("decisionBox").innerHTML=`<h3 class="${decisionClass(d.type)}">${d.type}</h3><p><b>Motivo:</b> ${esc(d.reason)}</p><p><b>Acción:</b> ${esc(d.action)}</p><div class="progress"><i style="width:${Math.min(100,d.score)}%"></i></div><p class="sub">Regla: durante + 24 h + función + técnica/compensación + recuperación + señales de seguridad.</p>`;
+ updateKPIs();
+}
+
+function addHistory(type,detail){state.history.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:today(),type,detail});renderHistory()}
+function renderHistory(){renderChart();
+ const el=document.getElementById("timeline");if(!el)return;
+ if(!state.history.length){el.innerHTML='<div class="notice">Sin eventos todavía.</div>';return}
+ el.innerHTML=state.history.map(h=>`<div class="event"><div class="date">${esc(h.date)}</div><b>${esc(h.type)}</b><div>${esc(h.detail)}</div></div>`).join("");
+}
+function clearHistory(){if(confirm("¿Borrar solo el historial local?")){state.history=[];persist();renderHistory()}}
+
+function saveZone(){
+ const zone=state.selectedZone;if(!zone){alert("Selecciona primero una zona del mapa.");return}
+ state.zones.push({id:Date.now(),zone,symptom:val("zoneSymptom"),tolerance:val("zoneTolerance"),date:today()});
+ addHistory("Mapa corporal",`${zone}: ${val("zoneSymptom")}, tolerancia ${val("zoneTolerance")}`);
+ persist();renderZones();
+}
+function renderZones(){
+ const el=document.getElementById("zoneList");if(!el)return;markWeak();
+ el.innerHTML=state.zones.length?state.zones.map(z=>`<div class="notice" style="margin-bottom:7px"><b>${esc(z.zone)}</b> · ${esc(z.symptom)} · tolerancia ${esc(z.tolerance)}<div class="sub">${esc(z.date)}</div></div>`).join(""):"<div class='sub'>Sin hallazgos.</div>";
+}
+const PT=[["hombro_derecho",98,96,5],["hombro_izquierdo",202,96,5],["lumbar",150,178,5],["cadera_derecha",129,224,5],["cadera_izquierda",171,224,5],["rodilla_derecha",131,302,5],["rodilla_izquierda",169,302,5],["tobillo_derecho",126,397,5],["tobillo_izquierdo",174,397,5]];
+function mkPts(g,mirror){PT.forEach(([z,x,y,r])=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("class","point");c.dataset.zone=z;c.setAttribute("cx",mirror?300-x:x);c.setAttribute("cy",y);c.setAttribute("r",r);g.appendChild(c)})}
+mkPts(document.getElementById("vF"),false);mkPts(document.getElementById("vB"),true);
+let curView="F";
+function setView(v){curView=v;document.getElementById("vF").style.display=v==="F"?"":"none";document.getElementById("vB").style.display=v==="B"?"":"none";document.getElementById("vbF").classList.toggle("primary",v==="F");document.getElementById("vbB").classList.toggle("primary",v==="B")}
+function spin360(){const b=document.querySelector(".body");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");setTimeout(()=>setView(curView==="F"?"B":"F"),350);setTimeout(()=>b.classList.remove("spin"),750)}
+const LBL={sets:[1,20],reps:[1,200],load:[0,1000]};
+function isoToday(){return new Date().toISOString().slice(0,10)}
+function addLog(){
+ const ex=val("lbEx").trim();if(!ex){alert("Escribe el ejercicio.");return}
+ state.logbook.unshift({id:uid(),date:val("lbDate")||isoToday(),ex,sets:clamp(n(val("lbSets")),1,20),reps:clamp(n(val("lbReps")),1,200),load:clamp(n(val("lbLoad")),0,1000),note:val("lbNote")});
+ setVal("lbNote","");persist();renderLog();
+}
+function importLastSession(){
+ const s=state.sessions[0];if(!s){alert("Aún no hay sesiones guardadas.");return}
+ s.rows.slice().reverse().forEach(r=>state.logbook.unshift({id:uid(),date:isoToday(),ex:r.name,sets:n(r.sets),reps:n(r.reps),load:n(r.load),note:r.notes||""}));persist();renderLog();
+}
+function editLog(i,k,el){
+ const r=state.logbook[i];if(!r)return;
+ if(LBL[k]){const v=Number(el.value);if(el.value!==""&&Number.isFinite(v))r[k]=clamp(v,LBL[k][0],LBL[k][1]);el.value=r[k]}else r[k]=el.value;
+ persist();const c=document.getElementById("lv"+i);if(c)c.textContent=Math.round(n(r.sets)*n(r.reps)*n(r.load));
+}
+function delLog(i){if(confirm("¿Eliminar este registro?")){state.logbook.splice(i,1);persist();renderLog()}}
+function renderLog(){
+ const b=document.getElementById("logBody");if(!b)return;
+ document.getElementById("lbExList").innerHTML=state.exercises.map(e=>`<option value="${esc(e.nombre)}">`).join("");
+ if(!val("lbDate"))setVal("lbDate",isoToday());
+ const best={};state.logbook.forEach(r=>{const k=nr(r.ex);best[k]=Math.max(best[k]||0,n(r.load))});
+ const inp=(i,k,v,t,x="")=>`<td><input type="${t}" ${x} value="${esc(v)}" onchange="editLog(${i},'${k}',this)"></td>`;
+ b.innerHTML=state.logbook.map((r,i)=>`<tr>${inp(i,"date",r.date,"date")}${inp(i,"ex",r.ex,"text")}${inp(i,"sets",n(r.sets),"number",'min="1" max="20"')}${inp(i,"reps",n(r.reps),"number",'min="1" max="200"')}${inp(i,"load",n(r.load),"number",'min="0" max="1000" step=".5"')}<td id="lv${i}">${Math.round(n(r.sets)*n(r.reps)*n(r.load))}${n(r.load)>0&&n(r.load)===best[nr(r.ex)]?" 🏆":""}</td>${inp(i,"note",r.note||"","text")}<td><button class="btn danger" onclick="delLog(${i})" aria-label="Eliminar registro">×</button></td></tr>`).join("")||"<tr><td colspan='8'>Sin registros.</td></tr>";
+}
+function ZB(z){return z.split("_")[0]}
+function weakZones(){const m={};state.zones.forEach(z=>m[z.zone]=z.symptom);return Object.keys(m).filter(k=>m[k]==="Debilidad")}
+function markWeak(){
+ const w=weakZones();document.querySelectorAll(".point").forEach(p=>p.classList.toggle("weak",w.includes(p.dataset.zone)));
+ document.querySelectorAll(".muscle").forEach(m=>m.classList.toggle("weakm",w.some(z=>{const zs=/(derech)/.test(z)?"d":/(izquierd)/.test(z)?"i":"";return m.dataset.g.split(" ").includes(ZB(z))&&(!zs||m.dataset.s===zs)})));
+}
+const ZSUF={hombro:["derecho","izquierdo"],cadera:["derecha","izquierda"],rodilla:["derecha","izquierda"],tobillo:["derecho","izquierdo"]};
+function zoneFor(m){const g=m.dataset.g.split(" ").find(x=>x==="lumbar"||ZSUF[x]);if(!g)return null;return g==="lumbar"?"lumbar":g+"_"+ZSUF[g][m.dataset.s==="d"?0:1]}
+document.getElementById("mapSvg").addEventListener("click",e=>{
+ const m=e.target.closest(".muscle");if(!m)return;
+ const z=zoneFor(m),p=z&&document.querySelector('.point[data-zone="'+z+'"]');
+ document.getElementById("muscleName").textContent=m.dataset.n+(m.dataset.s==="d"?" (derecho)":" (izquierdo)");
+ if(p)selectZone(p);
+});
+document.getElementById("mapSvg").addEventListener("mouseover",e=>{const m=e.target.closest(".muscle");if(m)document.getElementById("muscleName").textContent=m.dataset.n+(m.dataset.s==="d"?" (derecho)":" (izquierdo)")});
+const ZONE_REGION={hombro:"hombro",lumbar:"columna_lumbar",cadera:"cadera",rodilla:"rodilla",tobillo:"tobillo"};
+function selectZone(p){
+ const parts=p.dataset.zone.split("_"),base=parts[0],sd=parts[1];
+ state.selectedZone=p.dataset.zone;
+ document.querySelectorAll(".point").forEach(x=>x.classList.toggle("sel",x.dataset.zone===p.dataset.zone));
+ document.getElementById("zoneInfo").textContent=p.dataset.zone.replaceAll("_"," ")+" seleccionado.";
+ setVal("region",ZONE_REGION[base]||base);
+ setVal("side",sd?(sd.startsWith("der")?"Derecha":"Izquierda"):"Central");
+}
+document.querySelectorAll(".point").forEach(p=>{p.setAttribute("tabindex","0");p.setAttribute("role","button");p.setAttribute("aria-label",p.dataset.zone.replaceAll("_"," "));p.addEventListener("click",()=>selectZone(p));p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectZone(p)}})});
+
+function openExerciseModal(id=null){
+ if(id){const e=state.exercises.find(x=>x.id===id);if(!e)return;document.getElementById("exerciseModalTitle").textContent="Editar ejercicio";setVal("exId",e.id);setVal("exName",e.nombre);setVal("exPattern",e.patron);setVal("exRegion",e.region);setVal("exMuscles",e.muscles);setVal("exLevel",e.level);setVal("exStability",e.stability);setVal("exRange",e.range);setVal("exRestrictions",e.restrictions)}
+ else{document.getElementById("exerciseModalTitle").textContent="Nuevo ejercicio";["exId","exName","exPattern","exMuscles","exRange","exRestrictions"].forEach(x=>setVal(x,""));setVal("exRegion",state.client.region);setVal("exLevel","Principiante");setVal("exStability","Baja")}
+ document.getElementById("exerciseModal").classList.add("show");
+}
+function closeExerciseModal(){document.getElementById("exerciseModal").classList.remove("show")}
+function saveExercise(){
+ const e={id:val("exId")||"EX"+Date.now().toString(36).toUpperCase(),nombre:val("exName").trim(),patron:val("exPattern"),region:val("exRegion"),muscles:val("exMuscles"),level:val("exLevel"),stability:val("exStability"),range:val("exRange"),restrictions:val("exRestrictions")};
+ if(!e.nombre){alert("El ejercicio necesita nombre.");return}
+ if(!e.region){alert("Selecciona la región del ejercicio.");return}
+ const i=state.exercises.findIndex(x=>x.id===e.id);if(i>=0)state.exercises[i]=e;else state.exercises.push(e);
+ persist();closeExerciseModal();renderExercises();addHistory("Matriz de ejercicios",`${i>=0?"Editado":"Creado"}: ${e.nombre}`);persist();
+}
+function deleteExercise(id){if(confirm("Eliminar este ejercicio de la biblioteca?")){state.exercises=state.exercises.filter(e=>e.id!==id);persist();renderExercises()}}
+function renderExercises(){
+ const q=nr(val("exerciseSearch"));const el=document.getElementById("exerciseGrid");if(!el)return;
+ const arr=state.exercises.filter(e=>nr(Object.values(e).join(" ")).includes(q));
+ el.innerHTML=arr.map(e=>`<div class="exercise"><h3>${esc(e.nombre)}</h3><div class="meta"><span class="badge">${esc(e.patron)}</span><span class="badge blue">${esc(e.region)}</span><span class="badge">${esc(e.level)}</span></div><div class="sub">Músculos: ${esc(e.muscles)}<br>Estabilidad: ${esc(e.stability)} · ROM: ${esc(e.range)}<br>Restricciones: ${esc(e.restrictions||"ninguna")}</div><div class="row" style="margin-top:9px"><button class="btn primary" data-act="add" data-id="${esc(e.id)}">Añadir al protocolo</button><button class="btn" data-act="edit" data-id="${esc(e.id)}">Editar</button><button class="btn danger" data-act="del" data-id="${esc(e.id)}">Eliminar</button></div></div>`).join("")||"<div class='notice'>No hay ejercicios.</div>";
+}
+function newProtoLine(e){return {id:uid(),exerciseId:e.id,name:e.nombre,sets:3,reps:10,rir:3,rpe:7,load:0,tempo:"2-1-2-0",rest:90,rom:e.range,notes:""}}
+const GENERIC_TOKENS=["agudo","dolor","irritabilidad","alto","alta","tolerable","neurologico","sintoma","hombro","cadera","rodilla","tobillo","muneca","codo","pie","cervical","lumbar","costal","mareo","columna"];
+function isBlocked(e){
+ const prov=nr(state.client.provoker),r=nr(e.restrictions);
+ if(state.assessment.irritability==="Alta"&&r.includes("irritabilidad_alta"))return true;
+ if(!prov)return false;
+ return r.split(/[,;]+/).some(x=>x.trim().split("_").filter(t=>t.length>=6&&!GENERIC_TOKENS.includes(t)).some(t=>prov.includes(t.slice(0,6))));
+}
+function addToProtocol(id){
+ const e=state.exercises.find(x=>x.id===id);if(!e)return;
+ if(state.decision.type==="DERIVAR"&&!confirm("La decisión actual es DERIVAR. ¿Añadir el ejercicio de todos modos?"))return;
+ state.protocol.push(newProtoLine(e));
+ persist();addHistory("Protocolo",`Añadido: ${e.nombre}`);showTab("protocol");
+}
+function generateProtocol(){
+ syncFormToState();const a=state.assessment;
+ if(a.redFlags==="Sí"||state.decision.type==="DERIVAR"){alert("Hay señales de seguridad registradas: no se genera un protocolo automático. Documenta el hallazgo y recomienda valoración profesional. Si ya se resolvió, ejecuta de nuevo «Analizar evaluación».");showTab("protocol");return}
+ if(state.protocol.length&&!confirm("Ya hay un protocolo activo. ¿Reemplazarlo?")){showTab("protocol");return}
+ const reg=nr(state.client.region),gentle=a.irritability==="Alta"||a.pain>=7;
+ const all=state.exercises.filter(e=>nr(e.region)===reg);
+ const pool=all.filter(e=>!isBlocked(e)&&(!gentle||(e.level==="Principiante"&&e.stability!=="Alta")));
+ if(!pool.length){alert(all.length?"Todos los ejercicios de esta región quedan excluidos por el provocador o la irritabilidad actual. Revisa la matriz o crea una regresión.":"No hay ejercicios para la región «"+state.client.region+"» en la matriz. Crea uno en la pestaña Matriz.");showTab("matrix");return}
+ state.protocol=pool.slice(0,3).map(newProtoLine);state.protocolApplied=null;
+ addHistory("Protocolo generado",`${state.protocol.length} ejercicios para ${state.client.region}`);
+ persist();showTab("protocol");
+}
+const LIM={sets:[1,10],reps:[1,100],rir:[0,5],rpe:[1,10],load:[0,1000],rest:[0,900]};
+function renderProtocol(){
+ const b=document.getElementById("protocolBody");if(!b)return;
+ const f=(i,k,p,extra="")=>`<input type="number" ${extra} min="${LIM[k][0]}" max="${LIM[k][1]}" value="${n(p[k])}" onchange="editProtocol(${i},'${k}',this)">`;
+ b.innerHTML=state.protocol.map((p,i)=>`<tr>
+<td>${esc(p.name)}</td><td>${f(i,"sets",p)}</td><td>${f(i,"reps",p)}</td><td>${f(i,"rir",p)}</td><td>${f(i,"rpe",p)}</td><td>${f(i,"load",p,'step=".5"')}</td>
+<td><input value="${esc(p.tempo)}" onchange="editProtocol(${i},'tempo',this)"></td>
+<td>${f(i,"rest",p)}</td>
+<td><input value="${esc(p.rom)}" onchange="editProtocol(${i},'rom',this)"></td>
+<td><button class="btn danger" onclick="removeProtocol(${i})">×</button></td></tr>`).join("");
+ document.getElementById("protocolNotice").textContent=state.protocol.length?`${state.protocol.length} ejercicios prescritos.`:"No hay ejercicios en el protocolo.";
+}
+function editProtocol(i,k,el){
+ const p=state.protocol[i];if(!p)return;
+ if(LIM[k]){const v=Number(el.value);p[k]=Number.isFinite(v)&&el.value!==""?clamp(v,LIM[k][0],LIM[k][1]):p[k];el.value=p[k]}else p[k]=el.value;
+ persist();
+}
+function removeProtocol(i){state.protocol.splice(i,1);persist();renderProtocol()}
+function applyDecision(){
+ syncFormToState();const d=state.decision.type;
+ if(d==="PENDIENTE"){alert("Primero ejecuta «Analizar evaluación» o cierra una respuesta 24 h.");return}
+ if(!state.protocol.length){generateProtocol();return}
+ if(state.protocolApplied&&state.protocolApplied===state.decision.id){alert("Esta decisión ya se aplicó al protocolo. Genera una nueva (analizar evaluación o respuesta 24 h) para volver a ajustar.");return}
+ if(d==="PROGRESAR"){
+  state.protocol.forEach(p=>{
+   if(p.load>0){const old=p.load;p.load=Math.round(old*1.025*2)/2;if(p.load<=old)p.load=old+.5}
+   else if(p.reps<15)p.reps+=1;
+   else p.sets=Math.min(5,p.sets+1);
+   p.notes="Progresión: una sola variable.";
+  });
+ }else if(d==="REDUCIR"){
+  state.protocol.forEach(p=>{p.sets=Math.max(1,Math.round(p.sets*.7));p.rom="rango tolerado";p.notes="Reducción de volumen/rango por respuesta desfavorable."});
+ }else if(d==="DERIVAR"){
+  state.protocol.forEach(p=>p.notes="PROGRESIÓN BLOQUEADA por señal de seguridad.");
+ }
+ state.protocolApplied=state.decision.id||d;
+ addHistory("Decisión aplicada al protocolo",d);persist();renderProtocol();
+}
+function renderSession(){
+ const b=document.getElementById("sessionBody");if(!b)return;
+ const f=(pre,i,v,min,max,step="")=>`<td><input id="${pre}${i}" type="number" ${step} min="${min}" max="${max}" value="${n(v)}"></td>`;
+ b.innerHTML=state.protocol.map((p,i)=>`<tr><td>${esc(p.name)}</td>${f("ss",i,p.sets,0,20)}${f("sr",i,p.reps,0,200)}${f("sl",i,p.load,0,1000,'step=".5"')}${f("si",i,p.rir,0,5)}${f("se",i,p.rpe,1,10)}${f("sp",i,0,0,10)}
+<td><select id="st${i}"><option>Buena</option><option>Aceptable</option><option>Deficiente</option></select></td>
+<td><input id="so${i}" placeholder="Observación"></td></tr>`).join("")||"<tr><td colspan='9'>Genera primero un protocolo.</td></tr>";
+}
+function saveSession(){
+ if(!state.protocol.length){alert("No hay protocolo para ejecutar.");return}
+ const rows=state.protocol.map((p,i)=>({exerciseId:p.exerciseId,name:p.name,sets:n(val("ss"+i)),reps:n(val("sr"+i)),load:n(val("sl"+i)),rir:n(val("si"+i)),rpe:n(val("se"+i)),pain:clamp(n(val("sp"+i)),0,10),technique:val("st"+i),notes:val("so"+i)}));
+ state.sessions.unshift({id:Date.now(),date:today(),rows});
+ addHistory("Sesión ejecutada",`${rows.length} ejercicios registrados. Dolor máximo: ${Math.max(...rows.map(x=>x.pain))}/10.`);
+ const maxPain=clamp(Math.max(0,...rows.map(x=>x.pain)),0,10);
+ state.assessment.pain=maxPain;setVal("pain",maxPain);
+ persist();updateKPIs();showTab("follow");
+}
+
+function close24h(){
+ syncFormToState();
+ if(val("followPain")===""){alert("Registra el dolor a las 24 h (0-10) antes de cerrar.");return}
+ if(!state.sessions.length&&!confirm("No hay una sesión guardada. ¿Registrar la respuesta 24 h de todos modos?"))return;
+ const pain=clamp(+val("followPain")||0,0,10),fn=val("followFunction"),rec=val("recovery"),sessPain=state.assessment.pain;
+ state.followups.unshift({id:uid(),date:today(),pain,function:fn,recovery:rec,notes:val("followNotes")});
+ let d="MANTENER",reason="La respuesta 24 h no muestra condiciones suficientes para progresar ni una necesidad clara de reducir.";
+ if(state.assessment.redFlags==="Sí"){d="DERIVAR";reason="La señal de seguridad permanece activa."}
+ else if(pain>=5||sessPain>=7||fn==="Empeoró"||rec==="Mala"){d="REDUCIR";reason="La respuesta durante o después del estímulo sugiere que la dosis excedió la tolerancia disponible."}
+ else if(pain<=3&&fn==="Mejoró"&&rec==="Buena"){d="PROGRESAR";reason="La respuesta 24 h es favorable y permite aumentar gradualmente la exposición."}
+ state.decision={id:uid(),type:d,reason,action:d==="PROGRESAR"?"Aumentar una sola variable de dosis.":d==="REDUCIR"?"Reducir 20-30% una variable principal y reevaluar.":d==="DERIVAR"?"Bloquear progresión y recomendar valoración profesional.":"Mantener la dosis actual y reevaluar.",score:d==="DERIVAR"?100:d==="REDUCIR"?80:d==="PROGRESAR"?20:50,at:today()};
+ state.assessment.response24=pain;state.assessment.function=fn;setVal("response24",pain);setVal("function",fn);
+ state.protocolApplied=null;
+ document.getElementById("followDecision").innerHTML=`<h3 class="${decisionClass(d)}">${d}</h3><p>${esc(reason)}</p><p><b>Regla siguiente:</b> ${esc(state.decision.action)}</p>`;
+ addHistory("Respuesta 24 h + nueva decisión",`${d}: dolor ${pain}/10, función ${fn}, recuperación ${rec}`);
+ persist();renderDecision();
+}
+function saveAnthro(){
+ const w=+val("weight"),h=+val("height"),wa=+val("waist"),hi=+val("hip");
+ if(!(w>=20&&w<=400&&h>=80&&h<=250)){alert("Peso (20-400 kg) y estatura (80-250 cm) son necesarios y deben ser valores plausibles.");return}
+ const imc=w/((h/100)**2);
+ state.anthro.unshift({date:today(),weight:w,height:h,waist:wa,hip:hi,bmi:imc});
+ document.getElementById("anthroResult").innerHTML=`<b>Registro guardado.</b> IMC: ${imc.toFixed(1)}.${wa>0&&hi>0?` Relación cintura/cadera: ${(wa/hi).toFixed(2)}.`:""} No utilizarlo de forma aislada para inferir composición corporal.`;
+ addHistory("Antropometría",`Peso ${w} kg · cintura ${wa||"--"} cm · cadera ${hi||"--"} cm`);
+ persist();renderAnthro();
+}
+function renderAnthro(){const b=document.getElementById("anthroBody");if(!b)return;b.innerHTML=state.anthro.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.weight)} kg</td><td>${esc(x.height)} cm</td><td>${n(x.bmi).toFixed(1)}</td><td>${esc(x.waist||"--")}</td><td>${esc(x.hip||"--")}</td></tr>`).join("")||"<tr><td colspan='6'>Sin mediciones.</td></tr>"}
+function calcNutrition(){
+ const last=state.anthro[0]||{},g=(id,fb)=>n(val(id))||n(fb),out=document.getElementById("ncOut");
+ const sex=val("ncSex"),age=g("ncAge",state.client.age),h=g("ncH",last.height),w=g("ncW",last.weight),neck=n(val("ncNeck")),waist=g("ncWaist",last.waist),hip=g("ncHip",last.hip);
+ if(!(w>20&&h>80&&age>0)){out.textContent="Completa edad, peso y estatura.";return null}
+ if(age<18){out.textContent="Esta calculadora es para adultos. En menores, consulta a un profesional sanitario.";return null}
+ let bf,method;
+ if(neck>0&&waist>neck&&(sex==="M"||hip>0)){
+  bf=sex==="M"?495/(1.0324-.19077*Math.log10(waist-neck)+.15456*Math.log10(h))-450:495/(1.29579-.35004*Math.log10(waist+hip-neck)+.221*Math.log10(h))-450;
+  method="Fórmula de la Marina de EE. UU. (cuello, cintura"+(sex==="M"?"":" y cadera")+")";
+ }else{bf=1.2*(w/((h/100)**2))+.23*age-10.8*(sex==="M"?1:0)-5.4;method="Estimación por IMC y edad (menos precisa; añade cuello y cintura para mejorarla)"}
+ if(!(bf>2&&bf<60)){out.textContent="Las medidas dan un resultado fuera de rango. Revisa cuello, cintura y estatura.";return null}
+ const fat=w*bf/100,lean=w-fat,bmr=10*w+6.25*h-5*age+(sex==="M"?5:-161),tdee=bmr*n(val("ncAct")),ph=val("ncPhase");
+ let pct=n(val("ncPct")),kcal=tdee,pg=1.8;
+ if(ph==="def"){pct=clamp(pct||15,5,25);kcal=tdee*(1-pct/100);pg=2.2}else if(ph==="vol"){pct=clamp(pct||7.5,5,10);kcal=tdee*(1+pct/100)}else pct=0;
+ setVal("ncPct",pct);
+ const P=Math.round(pg*w),F=Math.round(Math.max(.25*kcal/9,.6*w)),C=Math.max(0,Math.round((kcal-P*4-F*9)/4));
+ const r={date:today(),bf:+bf.toFixed(1),fat:+fat.toFixed(1),lean:+lean.toFixed(1),bmr:Math.round(bmr),tdee:Math.round(tdee),phase:ph,pct,kcal:Math.round(kcal),protein:P,carbs:C,fats:F,method,below:kcal<bmr};
+ const lab={def:"déficit −"+pct+" %",man:"mantenimiento",vol:"volumen moderado +"+pct+" %"}[ph];
+ out.innerHTML=`<b>Grasa corporal: ${r.bf} %</b> · masa grasa ${r.fat} kg · masa magra ${r.lean} kg<div class="sub">${esc(method)}. Es una estimación (error típico de 3-4 puntos), no un diagnóstico.</div><p style="margin:8px 0 0">Mantenimiento ≈ <b>${r.tdee} kcal</b> (TMB ${r.bmr}). Objetivo ${lab}: <b>${r.kcal} kcal</b><br>Proteína <b>${P} g</b> · Grasas <b>${F} g</b> · Carbohidratos <b>${C} g</b>${r.below?"<br><b>⚠ Las calorías quedan por debajo de tu metabolismo basal estimado; consulta con un profesional antes de seguirlas.</b>":""}</p>`;
+ state.nutrition.calc=r;persist();return r;
+}
+function applyCalc(){const r=calcNutrition();if(!r)return;setVal("kcal",r.kcal);setVal("protein",r.protein);setVal("carbs",r.carbs);setVal("fats",r.fats);saveNutrition()}
+function saveNutrition(){
+ const k=Math.max(0,+val("kcal")||0),p=Math.max(0,+val("protein")||0),c=Math.max(0,+val("carbs")||0),f=Math.max(0,+val("fats")||0),total=p*4+c*4+f*9;
+ state.nutrition={calc:state.nutrition.calc,kcal:k,protein:p,carbs:c,fats:f,date:today()};
+ document.getElementById("macroResult").innerHTML=`Objetivo guardado. Energía calculada por macros: <b>${Math.round(total)} kcal</b>. ${k?`Diferencia frente al objetivo: <b>${Math.round(total-k)} kcal</b>.`:"Sin calorías objetivo para comparar."}`;
+ addHistory("Nutrición",`${k} kcal · P ${p} g · C ${c} g · G ${f} g`);
+ persist();
+}
+function renderNutrition(){const nu=state.nutrition;if(nu.kcal){setVal("kcal",nu.kcal);setVal("protein",nu.protein);setVal("carbs",nu.carbs);setVal("fats",nu.fats)}}
+
+const CASES_KEY="AGTRAINER360_V4_CASES";
+function loadCases(){try{const x=JSON.parse(localStorage.getItem(CASES_KEY));return Array.isArray(x)?x:[]}catch(e){return[]}}
+function caseKey(){return nr(state.client.dni)||("nombre:"+nr(state.client.name))}
+function archiveCase(){
+ if(!nr(state.client.dni)&&!nr(state.client.name))return;
+ const key=caseKey(),cases=loadCases().filter(c=>c.key!==key);
+ cases.unshift({key,label:`${state.client.name||"Sin nombre"} · ${state.client.dni||"sin documento"}`,savedAt:today(),data:JSON.parse(JSON.stringify(state))});
+ try{localStorage.setItem(CASES_KEY,JSON.stringify(cases.slice(0,50)))}catch(e){}
+}
+function renderCases(){
+ const el=document.getElementById("caseList");if(!el)return;const cs=loadCases();
+ el.innerHTML=cs.length?cs.map(c=>`<div class="event" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div><b>${esc(c.label)}</b><div class="date">${esc(c.savedAt)}</div></div><div class="row"><button class="btn" data-act="load-case" data-key="${esc(c.key)}">Cargar</button><button class="btn danger" data-act="del-case" data-key="${esc(c.key)}">Eliminar</button></div></div>`).join(""):'<div class="notice">Aún no hay casos archivados.</div>';
+}
+function loadCase(key){
+ const c=loadCases().find(x=>x.key===key);if(!c)return;
+ if(!confirm("Cargar este caso reemplaza el que está en pantalla (se archiva antes). ¿Continuar?"))return;
+ syncFormToState();archiveCase();const lib=state.exercises;
+ state=mergeState(JSON.parse(JSON.stringify(c.data)));state.exercises=lib;
+ persist();loadForm();renderAll();showTab("dashboard");
+}
+function deleteCase(key){if(!confirm("¿Eliminar este caso archivado? No se puede deshacer."))return;try{localStorage.setItem(CASES_KEY,JSON.stringify(loadCases().filter(c=>c.key!==key)))}catch(e){}renderCases()}
+
+function saveCase(){
+ syncFormToState();
+ if(!state.client.dni.trim()&&!state.client.name.trim()){alert("Indica al menos el documento o el nombre del cliente antes de guardar.");return}
+ addHistory("Guardado","Caso guardado en almacenamiento local.");
+ const ok=persist();archiveCase();renderCases();
+ if(ok)alert("Caso guardado correctamente en este navegador.");
+}
+function newCase(){
+ if(!confirm("¿Crear un caso nuevo? El actual se archiva antes en «Casos guardados» (Historial)."))return;
+ syncFormToState();archiveCase();
+ const lib=state.exercises;state=blankState();state.exercises=lib;persist();loadForm();renderAll();showTab("dashboard");
+}
+function exportJSON(){
+ syncFormToState();persist();
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`AG-TRAINER-360-${(state.client.dni||"caso").replace(/[^\w.-]+/g,"_")}-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importJSON(ev){
+ const input=ev.target,file=input.files[0];if(!file)return;const r=new FileReader();
+ r.onload=()=>{try{
+  const parsed=JSON.parse(r.result);if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||!parsed.client)throw new Error("formato");
+  if(!confirm("Importar reemplaza el caso en pantalla (se archiva antes). ¿Continuar?"))return;
+  syncFormToState();archiveCase();state=mergeState(parsed);persist();archiveCase();loadForm();renderAll();alert("JSON importado correctamente.");
+ }catch(e){alert("El JSON no es válido.")}finally{input.value=""}};
+ r.readAsText(file);
+}
+function renderAll(){renderDecision();renderZones();renderExercises();renderProtocol();renderSession();renderHistory();renderCases();renderLog();renderAnthro();renderNutrition();updateKPIs()}
+
+function mapSvg(v){
+ const s=document.getElementById("mapSvg").cloneNode(true);s.removeAttribute("id");
+ s.querySelector("#vF").style.display=v==="F"?"":"none";s.querySelector("#vB").style.display=v==="B"?"":"none";
+ s.querySelectorAll("defs,title").forEach(e=>e.remove());s.querySelectorAll("[tabindex]").forEach(e=>e.removeAttribute("tabindex"));s.querySelectorAll("#vF,#vB").forEach(g=>g.removeAttribute("id"));
+ return `<figure style="margin:0;text-align:center">${s.outerHTML}<figcaption class="disc">${v==="F"?"Frente":"Espalda"}</figcaption></figure>`;
+}
+function buildReport(){
+ const c=state.client,a=state.assessment,d=state.decision,s=state.sessions[0],f=state.followups[0];
+ const row=(k,v)=>`<tr><th style="width:30%">${esc(k)}</th><td>${esc(v===""||v==null?"—":v)}</td></tr>`;
+ let h=`<h1>AG TRAINER 360° · Informe de seguimiento</h1><div class="meta">${esc(today())} · ${esc(c.name||"Sin nombre")} · Doc: ${esc(c.dni||"—")}</div>`;
+ h+=`<h2>1. Cliente</h2><table>${row("Edad",c.age)}${row("Objetivo",c.goal)}${row("Región / lado",c.region+" · "+c.side)}${row("Limitación",c.limitation)}${row("Provocador",c.provoker)}${row("Notas",c.notes)}</table>`;
+ h+=`<h2>2. Evaluación y decisión</h2><table>${row("Dolor durante ejercicio",a.pain+"/10")}${row("Respuesta 24 h",a.response24+"/10")}${row("ROM",a.rom)}${row("Irritabilidad",a.irritability)}${row("Compensación",a.compensation)}${row("Función",a.function)}${row("Señales de seguridad",a.redFlags)}${row("Decisión",d.type)}${row("Motivo",d.reason)}${row("Acción",d.action)}</table>`;
+ h+=`<h2>3. Protocolo prescrito</h2>`;
+ h+=state.protocol.length?`<table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>RIR</th><th>RPE</th><th>Carga</th><th>Tempo</th><th>Desc.</th><th>ROM</th></tr>${state.protocol.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sets)}</td><td>${esc(p.reps)}</td><td>${esc(p.rir)}</td><td>${esc(p.rpe)}</td><td>${esc(p.load)}</td><td>${esc(p.tempo)}</td><td>${esc(p.rest)}</td><td>${esc(p.rom)}</td></tr>`).join("")}</table>`:"<p>Sin protocolo.</p>";
+ const wk=weakZones();
+ h+=`<h2>4. Mapa muscular y zonas débiles</h2><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${mapSvg("F")}${mapSvg("B")}<div style="flex:1;min-width:160px"><b>Zonas débiles:</b> ${wk.length?wk.map(z=>esc(z.replaceAll("_"," "))).join(", "):"ninguna registrada"}<div class="disc">Naranja = zona marcada con síntoma «Debilidad».</div></div></div>`;
+ if(state.zones.length)h+=`<h2>5. Hallazgos por zona</h2><table><tr><th>Zona</th><th>Síntoma</th><th>Tolerancia</th><th>Fecha</th></tr>${state.zones.map(z=>`<tr><td>${esc(String(z.zone).replaceAll("_"," "))}</td><td>${esc(z.symptom)}</td><td>${esc(z.tolerance)}</td><td>${esc(z.date)}</td></tr>`).join("")}</table>`;
+ if(s)h+=`<h2>6. Última sesión ejecutada (${esc(s.date)})</h2><table><tr><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Carga</th><th>RIR</th><th>RPE</th><th>Dolor</th><th>Técnica</th><th>Obs.</th></tr>${s.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.sets)}</td><td>${esc(r.reps)}</td><td>${esc(r.load)}</td><td>${esc(r.rir)}</td><td>${esc(r.rpe)}</td><td>${esc(r.pain)}</td><td>${esc(r.technique)}</td><td>${esc(r.notes)}</td></tr>`).join("")}</table>`;
+ if(f)h+=`<h2>7. Respuesta 24 h (${esc(f.date)})</h2><table>${row("Dolor",f.pain+"/10")}${row("Función",f.function)}${row("Recuperación",f.recovery)}${row("Notas",f.notes)}</table>`;
+ if(state.logbook.length)h+=`<h2>8. Libreta de cargas (últimos 15)</h2><table><tr><th>Fecha</th><th>Ejercicio</th><th>Series</th><th>Reps</th><th>Peso kg</th><th>Nota</th></tr>${state.logbook.slice(0,15).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.ex)}</td><td>${esc(r.sets)}</td><td>${esc(r.reps)}</td><td>${esc(r.load)}</td><td>${esc(r.note)}</td></tr>`).join("")}</table>`;
+ const nc=state.nutrition.calc;if(nc)h+=`<h2>9. Composición y objetivo nutricional</h2><table>${row("Grasa corporal",nc.bf+" % ("+nc.fat+" kg grasa · "+nc.lean+" kg magra)")}${row("Método",nc.method)}${row("Fase",{def:"Déficit −"+nc.pct+" %",man:"Mantenimiento",vol:"Volumen moderado +"+nc.pct+" %"}[nc.phase])}${row("Objetivo",nc.kcal+" kcal · P "+nc.protein+" g · C "+nc.carbs+" g · G "+nc.fats+" g")}</table>`;
+ h+=`<p class="disc">Este informe documenta la gestión de carga y el seguimiento del ejercicio. No constituye diagnóstico ni tratamiento médico. Ante señales de alarma persistentes, consultar valoración sanitaria.</p>`;
+ return h;
+}
+function printReport(){
+ syncFormToState();document.getElementById("printReport").innerHTML=buildReport();
+ const old=document.title;document.title=`AG TRAINER 360 - ${state.client.name||"Caso"}`;window.print();document.title=old;
+}
+window.addEventListener("beforeprint",()=>{syncFormToState();document.getElementById("printReport").innerHTML=buildReport()});
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-act]");if(!b)return;const id=b.dataset.id,key=b.dataset.key;
+ ({add:()=>addToProtocol(id),edit:()=>openExerciseModal(id),del:()=>deleteExercise(id),"load-case":()=>loadCase(key),"del-case":()=>deleteCase(key)}[b.dataset.act]||(()=>{}))();
+});
+document.getElementById("exerciseModal").addEventListener("click",e=>{if(e.target.id==="exerciseModal")closeExerciseModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeExerciseModal()});
+document.querySelectorAll(".field").forEach(f=>{const l=f.querySelector("label"),i=f.querySelector("input,select,textarea");if(l&&i&&i.id)l.htmlFor=i.id});
+document.querySelector(".tabs").setAttribute("role","tablist");document.querySelectorAll(".tab").forEach(t=>t.setAttribute("role","tab"));
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+const STEPS=[["Evaluación","dashboard",()=>state.decision.type!=="PENDIENTE"],["Protocolo","protocol",()=>state.protocol.length>0],["Sesión","session",()=>state.sessions.length>0],["24 h","follow",()=>state.followups.length>0]];
+function renderStepper(){
+ const el=document.getElementById("stepper");if(!el)return;
+ let cur=STEPS.findIndex(s=>!s[2]());if(cur<0)cur=STEPS.length-1;
+ el.innerHTML=STEPS.map((s,i)=>`<div class="step ${s[2]()?"done":""} ${i===cur?"now":""}" data-go="${s[1]}">${s[2]()?"✓":i+1} ${s[0]}</div>`).join("");
+}
+document.getElementById("stepper").addEventListener("click",e=>{const s=e.target.closest("[data-go]");if(s)showTab(s.dataset.go)});
+function renderChart(){
+ const el=document.getElementById("painChart");if(!el)return;
+ const S=state.sessions.slice().reverse().map(s=>Math.max(0,...s.rows.map(r=>n(r.pain)))),F=state.followups.slice().reverse().map(f=>n(f.pain));
+ if(S.length<2&&F.length<2){el.innerHTML='<div class="notice">Se necesitan al menos 2 registros de sesión o de 24 h para dibujar la tendencia.</div>';return}
+ const W=300,H=110,P=14;
+ const line=(a,c)=>{const pts=a.map((v,i)=>[P+(a.length<2?0:i*(W-2*P)/(a.length-1)),H-P-clamp(v,0,10)*(H-2*P)/10]);return `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(p=>p.join(",")).join(" ")}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${c}"/>`).join("")};
+ const g=[0,5,10].map(v=>{const y=H-P-v*(H-2*P)/10;return `<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#22344e"/><text x="0" y="${y+3}" fill="#94a3b8" font-size="8">${v}</text>`}).join("");
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px" role="img" aria-label="Dolor por sesión y a las 24 horas">${g}${line(S,"#38bdf8")}${line(F,"#fbbf24")}</svg><div class="sub"><span class="info">●</span> Dolor máximo en sesión · <span class="warning">●</span> Dolor a las 24 h</div>`;
+}
+
+loadForm();renderAll();
+try{localStorage.removeItem("AG360_AUTH");sessionStorage.removeItem("AG360_UNLOCKED")}catch(e){}
+</script>
+</body>
+</html>

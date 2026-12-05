@@ -1,0 +1,9 @@
+AG TRAINER 360° - archivos del proyecto
+
+ag-trainer-360-v8.html   VERSION ACTUAL. Un solo archivo: abrir en el navegador.
+  - Biblioteca de ~130 ejercicios (10 regiones, 5 categorias) con filtros, imagen propia o enlace https/GIF y pictograma.
+  - Protocolo: añadir desde la Matriz o directamente en la pestaña Protocolo; series, reps, RIR, RPE, carga, tempo, descanso y ROM editables.
+  - Nutricion: perfil sedentaria/activa/deportista, distribucion de carbohidratos por toma y alimentos de Colombia.
+  - Mapa muscular 360 (frente/espalda), libreta de cargas, calculadora de grasa y macros, informe con zonas debiles.
+ag-trainer-360-v7.html ... v4-corregido.html   versiones anteriores.
+tests/   pruebas automaticas (Python + Playwright). Ejemplo: python3 tests/t_v8.py

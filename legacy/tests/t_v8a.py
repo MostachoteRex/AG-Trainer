@@ -1,0 +1,73 @@
+import json
+from playwright.sync_api import sync_playwright
+f="/mnt/user-data/outputs/ag-trainer-360-v8.html"
+ok=[];bad=[]
+def chk(n,c,i=""):
+    (ok if c else bad).append(n);print(("PASS " if c else "FAIL ")+n,i if not c else "")
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_context(viewport={"width":1280,"height":900}).new_page()
+    errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));msgs=[];pg.on("dialog",lambda d:(msgs.append(d.message),d.accept()))
+    pg.goto("file://"+f)
+    # mapa
+    pg.click('.tab[data-tab=map]')
+    chk("18 puntos (9 por vista)",pg.evaluate("document.querySelectorAll('.point').length")==18)
+    chk("frente: derecho a la izquierda de la imagen",pg.evaluate("+document.querySelector('#vF [data-zone=hombro_derecho]').getAttribute('cx')")<150)
+    chk("espalda: derecho a la derecha",pg.evaluate("+document.querySelector('#vB [data-zone=hombro_derecho]').getAttribute('cx')")>150)
+    pg.click("#vbB");chk("vista espalda",pg.is_visible("#vB") and not pg.is_visible("#vF"))
+    pg.click('#vB [data-zone=lumbar]',force=True);chk("selección en espalda",pg.evaluate("val('region')")=="columna_lumbar" and pg.evaluate("document.querySelectorAll('.point.sel').length")==2)
+    pg.click("text=Girar 360°");pg.wait_for_timeout(500);chk("girar 360 cambia de vista",pg.is_visible("#vF"))
+    # débil
+    pg.evaluate("state.selectedZone='hombro_derecho'");pg.select_option("#zoneSymptom","Debilidad");pg.click("text=Guardar hallazgo de zona")
+    chk("zona débil resaltada en ambas vistas",pg.evaluate("document.querySelectorAll('.point.weak').length")==2 and pg.evaluate("document.querySelectorAll('.muscle.weakm').length")>3)
+    rep=pg.evaluate("buildReport()")
+    chk("informe: mapa frente+espalda y zona débil",rep.count("<svg")==2 and "hombro derecho" in rep and "Zonas débiles" in rep and "weakm" in rep)
+    chk("informe no filtra ids ni tabindex","tabindex" not in rep and 'id="vF"' not in rep)
+    pg.select_option("#zoneSymptom","Sin síntoma");pg.click("text=Guardar hallazgo de zona")
+    chk("al resolver, deja de resaltar",pg.evaluate("document.querySelectorAll('.point.weak').length")==0 and pg.evaluate("document.querySelectorAll('.muscle.weakm').length")==0)
+    # libreta
+    pg.click('.tab[data-tab=session]')
+    pg.fill("#lbEx","Remo con apoyo");pg.fill("#lbSets","4");pg.fill("#lbReps","8");pg.fill("#lbLoad","20");pg.click("text=Añadir registro")
+    pg.fill("#lbEx","Remo con apoyo");pg.fill("#lbLoad","25");pg.click("text=Añadir registro")
+    chk("2 registros y volumen",pg.evaluate("state.logbook.length")==2 and pg.inner_text("#lv0").startswith("800"),pg.inner_text("#lv0"))
+    chk("🏆 solo en la mejor carga","🏆" in pg.inner_text("#lv0") and "🏆" not in pg.inner_text("#lv1"))
+    pg.fill("#logBody tr:first-child td:nth-child(3) input","99");pg.press("#logBody tr:first-child td:nth-child(3) input","Tab")
+    chk("editar series limita a 20 y recalcula",pg.evaluate("state.logbook[0].sets")==20 and pg.inner_text("#lv0").startswith("4000"),pg.inner_text("#lv0"))
+    pg.fill("#logBody tr:nth-child(2) td:nth-child(5) input","30");pg.press("#logBody tr:nth-child(2) td:nth-child(5) input","Tab")
+    chk("editar peso",pg.evaluate("state.logbook[1].load")==30)
+    pg.reload();pg.click('.tab[data-tab=session]');chk("libreta persiste al recargar",pg.evaluate("state.logbook.length")==2)
+    pg.evaluate("state.sessions=[{rows:[{name:'Remo',sets:3,reps:10,load:15,notes:''}]}]");pg.click("text=Copiar última sesión")
+    chk("copiar última sesión",pg.evaluate("state.logbook[0].ex")=="Remo")
+    pg.click("#logBody tr:first-child button");chk("eliminar registro",pg.evaluate("state.logbook.length")==2)
+    pg.evaluate("state.logbook.unshift({ex:'<img src=x onerror=window.__x=1>',sets:1,reps:1,load:1,date:'\"><b>'});renderLog()");pg.wait_for_timeout(200)
+    chk("libreta sin XSS",pg.evaluate("window.__x")is None)
+    pg.evaluate("state.logbook.shift();renderLog()")
+    chk("informe incluye libreta","Libreta de cargas" in pg.evaluate("buildReport()"))
+    # nutrición
+    pg.click('.tab[data-tab=nutrition]')
+    def calc(**k):
+        for i,v in k.items(): pg.evaluate("([i,v])=>{const e=document.getElementById(i);e.value=v}",[i,str(v)])
+        pg.click("text=Calcular");return pg.evaluate("state.nutrition.calc")
+    base=dict(ncSex="M",ncAge=30,ncH=175,ncW=80,ncNeck=38,ncWaist=90,ncHip="",ncAct="1.55")
+    r=calc(**base,ncPhase="def",ncPct=15)
+    chk("grasa hombre Marina ≈20.7 %",abs(r["bf"]-20.7)<0.4,r["bf"])
+    chk("déficit 15 %: 2304 kcal, P176 G64 C256",abs(r["kcal"]-2304)<=2 and r["protein"]==176 and r["fats"]==64 and abs(r["carbs"]-256)<=2,r)
+    chk("macros suman las kcal",abs(r["protein"]*4+r["carbs"]*4+r["fats"]*9-r["kcal"])<=12)
+    r=calc(**base,ncPhase="man",ncPct=0);chk("mantenimiento = TDEE",r["kcal"]==r["tdee"]==2711 or abs(r["kcal"]-2711)<=2,r["kcal"])
+    r=calc(**base,ncPhase="vol",ncPct=15);chk("volumen limita a 10 %",r["pct"]==10 and abs(r["kcal"]-r["tdee"]*1.1)<=2,r["pct"])
+    r=calc(**base,ncPhase="vol",ncPct=7.5);chk("volumen 7,5 %",abs(r["kcal"]-r["tdee"]*1.075)<=2)
+    r=calc(**base,ncPhase="def",ncPct=50);chk("déficit limita a 25 %",r["pct"]==25)
+    r=calc(ncSex="F",ncAge=30,ncH=165,ncW=65,ncNeck=32,ncWaist=75,ncHip=98,ncAct="1.375",ncPhase="def",ncPct=15)
+    chk("grasa mujer Marina ≈28.9 %",abs(r["bf"]-28.9)<0.4,r["bf"])
+    r=calc(**{**base,"ncNeck":"","ncWaist":""},ncPhase="man",ncPct=0);chk("sin cuello usa estimación por IMC","menos precisa" in r["method"])
+    r=calc(**{**base,"ncAct":"1.2"},ncPhase="def",ncPct=25);chk("aviso si queda bajo TMB",r["below"] and "metabolismo basal" in pg.inner_text("#ncOut"))
+    calc(**base,ncPhase="def",ncPct=15);pg.evaluate("setVal('ncAge','17')");pg.click("text=Calcular");chk("menor de edad no calcula","adultos" in pg.inner_text("#ncOut"))
+    pg.evaluate("setVal('ncAge','30')");pg.click("text=Aplicar al objetivo nutricional")
+    chk("aplicar rellena objetivo y conserva cálculo",pg.input_value("#kcal")=="2304" and pg.evaluate("state.nutrition.calc.bf")>0 and pg.evaluate("state.nutrition.kcal")==2304)
+    chk("informe incluye composición","Composición y objetivo" in pg.evaluate("buildReport()"))
+    # móvil
+    m=b.new_context(viewport={"width":390,"height":780}).new_page();m.on("pageerror",lambda e:errs.append(str(e)));m.goto("file://"+f)
+    for t in ["map","session","nutrition"]:
+        m.click(f'.tab[data-tab={t}]');chk("móvil sin scroll horizontal: "+t,m.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
+    chk("sin errores JS",not errs,errs)
+    b.close()
+print(len(ok),"ok",len(bad),"fallos",bad)

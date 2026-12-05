@@ -1,0 +1,26 @@
+from playwright.sync_api import sync_playwright
+f="/mnt/user-data/outputs/ag-trainer-360-v8.html";ok=[];bad=[]
+def chk(n,c,i=""):
+    (ok if c else bad).append(n);print(("PASS " if c else "FAIL ")+n,"" if c else i)
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_context(viewport={"width":1280,"height":900}).new_page()
+    errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("dialog",lambda d:d.accept())
+    pg.goto("file://"+f);pg.click('.tab[data-tab=map]')
+    chk("17 músculos frente x2 lados",pg.evaluate("document.querySelectorAll('#vF .muscle').length")==34)
+    chk("14 músculos espalda x2 lados",pg.evaluate("document.querySelectorAll('#vB .muscle').length")==28)
+    pg.click("#vF .muscle[data-n='Deltoides'][data-s=d]")
+    chk("clic en deltoides derecho → hombro derecho",pg.evaluate("state.selectedZone")=="hombro_derecho" and pg.evaluate("val('side')")=="Derecha")
+    chk("nombre visible","Deltoides (derecho)" in pg.inner_text("#muscleName"))
+    pg.click("#vF .muscle[data-n='Vasto lateral'][data-s=i]");chk("clic cuádriceps izq → cadera izquierda",pg.evaluate("state.selectedZone")=="cadera_izquierda")
+    pg.click("#vF .muscle[data-n='Recto abdominal'][data-s=i]");chk("abdomen → lumbar",pg.evaluate("state.selectedZone")=="lumbar")
+    pg.click("#vF .muscle[data-n='Flexores del antebrazo'][data-s=d]");chk("antebrazo muestra nombre sin zona","Flexores" in pg.inner_text("#muscleName"))
+    pg.evaluate("state.zones=[{zone:'rodilla_izquierda',symptom:'Debilidad',tolerance:'Baja',date:'x'}];renderZones()")
+    chk("resalta solo el lado izquierdo",pg.evaluate("[...document.querySelectorAll('.muscle.weakm')].every(m=>m.dataset.s==='i')") and pg.evaluate("document.querySelectorAll('.muscle.weakm').length")>3)
+    pg.evaluate("state.zones=[{zone:'lumbar',symptom:'Debilidad',tolerance:'Baja',date:'x'}];renderZones()")
+    chk("lumbar resalta core ambos lados",pg.evaluate("new Set([...document.querySelectorAll('.muscle.weakm')].map(m=>m.dataset.s)).size")==2)
+    r=pg.evaluate("buildReport()")
+    chk("informe: 2 svg, sin defs/ids/title",r.count("<svg")==2 and "<defs" not in r and "<title" not in r and 'id="vF"' not in r and "weakm" in r)
+    m=b.new_context(viewport={"width":390,"height":780}).new_page();m.on("pageerror",lambda e:errs.append(str(e)));m.goto("file://"+f);m.click('.tab[data-tab=map]')
+    chk("móvil sin scroll horizontal",m.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
+    chk("sin errores JS",not errs,errs);b.close()
+print(len(ok),"ok",len(bad),"fallos",bad)

@@ -218,11 +218,11 @@ En el panel, **SQL Editor**, ejecuta `select * from clients;`: verás todos los 
 
 ---
 
-## 9. Publicación (cuando el repo sea público)
+## 9. Publicación en GitHub Pages
 
 1. En GitHub: **Settings → Secrets and variables → Actions**, crea `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con los valores del proyecto **prod**. Nunca la clave secreta.
 2. **Settings → Pages → Source: GitHub Actions**.
-3. En `.github/workflows/deploy-pages.yml`, activa el disparador `push` a `main` (está indicado en el archivo). Mientras el repo sea privado, Pages exige un plan de pago, así que el despliegue queda en manual.
+3. Cada push a `main` compila y publica con `.github/workflows/deploy-pages.yml`. Si Pages está en "Deploy from a branch", GitHub sirve el `index.html` sin compilar y la página sale en blanco.
 4. La URL `https://mostachoterex.github.io/AG-Trainer/` ya está como `site_url` en `config.jsonc`.
 
 ---

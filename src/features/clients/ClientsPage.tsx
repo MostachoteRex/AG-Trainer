@@ -42,38 +42,70 @@ export function ClientsPage() {
     await reload();
   }
 
+  const withConsent = clients.filter((c) => c.consent_at).length;
+
   return (
     <section>
-      <h2>Clientes</h2>
-      <form className="card inline-form" onSubmit={onSubmit}>
-        <input placeholder="Nombre completo" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-        <input placeholder="Documento (opcional)" value={dni} onChange={(e) => setDni(e.target.value)} />
-        <select value={goal} onChange={(e) => setGoal(e.target.value as Goal)}>
-          {GOALS.map((g) => <option key={g}>{g}</option>)}
-        </select>
-        <label className="check">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          Autoriza el tratamiento de sus datos de salud
-        </label>
-        <button className="primary" type="submit">Añadir</button>
+      <div className="grid g3" style={{ marginBottom: 14 }}>
+        <div className="kpi"><div className="label">Clientes activos</div><div className="value info">{clients.length}</div></div>
+        <div className="kpi"><div className="label">Con consentimiento</div><div className="value success">{withConsent}</div></div>
+        <div className="kpi"><div className="label">Consentimiento pendiente</div><div className={`value ${clients.length - withConsent ? "warning" : "success"}`}>{clients.length - withConsent}</div></div>
+      </div>
+
+      <form className="card" onSubmit={onSubmit}>
+        <h2>Nuevo cliente</h2>
+        <div className="grid g3">
+          <div className="field">
+            <label htmlFor="fullName">Nombre completo</label>
+            <input id="fullName" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="dni">Documento (opcional)</label>
+            <input id="dni" value={dni} onChange={(e) => setDni(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="goal">Objetivo</label>
+            <select id="goal" value={goal} onChange={(e) => setGoal(e.target.value as Goal)}>
+              {GOALS.map((g) => <option key={g}>{g}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="toolbar" style={{ margin: 0 }}>
+          <label className="check">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            El cliente autoriza el tratamiento de sus datos de salud (Ley 1581 de 2012)
+          </label>
+          <button className="btn primary" type="submit">Añadir cliente</button>
+        </div>
       </form>
-      {error && <p className="error" role="alert">{error}</p>}
-      <table>
-        <thead><tr><th>Nombre</th><th>Documento</th><th>Objetivo</th><th>Fase</th><th>Consentimiento</th><th /></tr></thead>
-        <tbody>
-          {clients.map((c) => (
-            <tr key={c.id}>
-              <td>{c.full_name}</td>
-              <td>{c.dni ?? "—"}</td>
-              <td>{c.goal}</td>
-              <td>{c.phase}</td>
-              <td>{c.consent_at ? new Date(c.consent_at).toLocaleDateString("es-CO") : "Pendiente"}</td>
-              <td><button type="button" onClick={() => void onArchive(c)}>Archivar</button></td>
-            </tr>
-          ))}
-          {clients.length === 0 && <tr><td colSpan={6} className="muted">Aún no hay clientes.</td></tr>}
-        </tbody>
-      </table>
+
+      {error && <div className="notice danger" role="alert" style={{ marginBottom: 14 }}>{error}</div>}
+
+      <div className="card">
+        <div className="toolbar"><h2>Clientes</h2><span className="sub">{clients.length} activos</span></div>
+        <div className="tablewrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Documento</th><th>Objetivo</th><th>Fase</th><th>Consentimiento</th><th /></tr></thead>
+            <tbody>
+              {clients.map((c) => (
+                <tr key={c.id}>
+                  <td><strong>{c.full_name}</strong></td>
+                  <td>{c.dni ?? "—"}</td>
+                  <td>{c.goal}</td>
+                  <td><span className="badge blue">{c.phase}</span></td>
+                  <td>
+                    {c.consent_at
+                      ? <span className="badge green">{new Date(c.consent_at).toLocaleDateString("es-CO")}</span>
+                      : <span className="badge amber">Pendiente</span>}
+                  </td>
+                  <td><button type="button" className="btn ghost" onClick={() => void onArchive(c)}>Archivar</button></td>
+                </tr>
+              ))}
+              {clients.length === 0 && <tr><td colSpan={6} className="muted">Aún no hay clientes. Añade el primero con el formulario de arriba.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   );
 }

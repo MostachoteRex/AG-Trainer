@@ -42,18 +42,39 @@ function RequireSession({ children }: { children: ReactNode }) {
   return children;
 }
 
+// Pestañas principales. Las 9 pestañas del caso (01 Cliente & Motor … 09 Nutrición)
+// vivirán dentro de la ficha de cada cliente, en /clientes/:id.
+const TABS = [
+  { to: "/clientes", label: "01 Clientes", icon: Users },
+  { to: "/ejercicios", label: "02 Matriz ejercicios", icon: Dumbbell },
+];
+
 function Layout() {
   return (
-    <div className="shell">
+    <div className="app">
       <header>
-        <strong>AG Trainer 360°</strong>
-        <nav>
-          <NavLink to="/clientes"><Users size={16} /> Clientes</NavLink>
-          <NavLink to="/ejercicios"><Dumbbell size={16} /> Ejercicios</NavLink>
+        <div className="brand">
+          <div>
+            <h1>AG TRAINER 360°</h1>
+            <p>Evaluación → Decisión → Protocolo → Ejecución → Respuesta 24 h → Nueva decisión</p>
+            <p className="sub">Sistema de gestión de carga, tolerancia al ejercicio y seguimiento. No sustituye diagnóstico ni tratamiento médico.</p>
+          </div>
+          <div className="actions no-print">
+            <button type="button" className="btn ghost" onClick={() => void supabase?.auth.signOut()}>
+              <LogOut size={16} /> Salir
+            </button>
+          </div>
+        </div>
+        <nav className="tabs no-print" aria-label="Secciones">
+          {TABS.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `tab${isActive ? " active" : ""}`}>
+              <Icon size={15} /> {label}
+            </NavLink>
+          ))}
         </nav>
-        <button type="button" onClick={() => void supabase?.auth.signOut()}><LogOut size={16} /> Salir</button>
       </header>
       <main><Outlet /></main>
+      <footer>AG Trainer 360° · No sustituye diagnóstico ni tratamiento médico.</footer>
     </div>
   );
 }
@@ -64,7 +85,7 @@ function SetupNotice() {
       <div className="card">
         <h1>Falta configurar Supabase</h1>
         <p>Copia <code>.env.example</code> como <code>.env.local</code>, rellena la URL y la clave publishable de tu proyecto y reinicia <code>npm run dev</code>.</p>
-        <p className="muted">Paso a paso en docs/SUPABASE.md.</p>
+        <p className="sub">Paso a paso en docs/SUPABASE.md.</p>
       </div>
     </main>
   );

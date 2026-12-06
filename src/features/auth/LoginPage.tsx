@@ -25,18 +25,19 @@ export function LoginPage() {
   return (
     <main className="login">
       <form className="card" onSubmit={onSubmit}>
-        <h1>AG Trainer 360°</h1>
-        <label>
-          Correo
-          <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label>
-          Contraseña
-          <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
-        <Link to="/recuperar" className="muted">¿Olvidaste tu contraseña?</Link>
+        <h1>AG TRAINER 360°</h1>
+        <p className="sub" style={{ marginBottom: 16 }}>Gestión de carga, tolerancia al ejercicio y seguimiento.</p>
+        <div className="field">
+          <label htmlFor="email">Correo</label>
+          <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="password">Contraseña</label>
+          <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error && <div className="notice danger" role="alert" style={{ marginBottom: 11 }}>{error}</div>}
+        <button className="btn primary" type="submit" disabled={busy} style={{ width: "100%" }}>{busy ? "Entrando…" : "Entrar"}</button>
+        <Link to="/recuperar" className="muted small" style={{ display: "block", marginTop: 12, textAlign: "center" }}>¿Olvidaste tu contraseña?</Link>
       </form>
     </main>
   );

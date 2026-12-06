@@ -61,6 +61,71 @@ Todo lo que empieza por `VITE_` se incrusta en el código del navegador al compi
 
 Además exigimos contraseñas de al menos 10 caracteres con mayúsculas, minúsculas y números.
 
+### 3.1 "¿Olvidaste tu contraseña?"
+
+Así funciona, de punta a punta:
+
+```
+ 1. Login → "¿Olvidaste tu contraseña?" (#/recuperar)
+ 2. La app llama a resetPasswordForEmail(correo, { redirectTo })
+       redirectTo = raíz de la app: http://localhost:5174/  o  https://mostachoterex.github.io/AG-Trainer/
+       supabase-js guarda en el navegador un secreto ("code verifier") para el paso 4
+ 3. Supabase envía el correo "Reset your password" con su plantilla por defecto
+       enlace: https://TU-PROYECTO.supabase.co/auth/v1/verify?token=...&redirect_to=...
+ 4. Al abrirlo, Supabase comprueba el token y te devuelve a {redirectTo}?code=XXXX
+       supabase-js canjea ese código (usando el secreto del paso 2) por una sesión de "recuperación"
+ 5. Pantalla #/nueva-contrasena → updateUser({ password }) → entra a la app
+```
+
+**Por qué el enlace vuelve con `?code` y no con `#`.** La app usa rutas con `#` (`#/clientes`) para que GitHub Pages funcione sin trucos. En el flujo clásico ("implicit"), Supabase devolvía los tokens en el `#` (`#access_token=...`) y el router los habría tomado por una ruta inexistente. Por eso el cliente usa **`flowType: "pkce"`** (`src/lib/supabase.ts`): con PKCE, Supabase devuelve solo un código de un uso en la parte `?` de la URL, que el router ignora. Además, `src/domain/authRedirect.ts` lee la URL **antes** de que arranque el router, la limpia y abre `#/nueva-contrasena`. Si el enlace caducó, Supabase devuelve `#error_code=otp_expired` y la app muestra "Enlace no válido".
+
+**La única pega de PKCE: hay que abrir el correo en el mismo navegador.** El secreto del paso 2 vive en ese navegador. Si pides el enlace desde Chrome en el PC y lo abres en el celular, el canje falla y verás "Enlace no válido". En iPhone pasa algo parecido con la app instalada en la pantalla de inicio: no comparte datos con Safari.
+
+**Plantilla propia (para más adelante).** `supabase/templates/recovery.html` es un correo en español cuyo enlace vuelve con `?token_hash=...`. Ese enlace funciona en cualquier navegador, y la app ya sabe leerlo. Pero **en el plan gratuito Supabase no deja cambiar las plantillas mientras se use su servidor de correo por defecto**: `config push` responde `entitlement_required` / `auth.email_templates`. Por eso el bloque `email.template` de `config.jsonc` está comentado. Para activarlo: configura un SMTP propio (ver más abajo), descomenta el bloque y ejecuta `npm run db:migrate`.
+
+**Redirect URLs: la lista de direcciones permitidas.** Supabase solo devuelve al entrenador a una dirección que tú hayas autorizado; si `redirectTo` no está en la lista, usa la **Site URL**. Esto evita que alguien fabrique un enlace de recuperación que lleve a una web ajena. Dos conceptos:
+
+| Ajuste | Qué es | Valor en AG Trainer |
+|--------|--------|---------------------|
+| **Site URL** | Dirección "por defecto" de la app. Se usa si `redirectTo` falta o no está permitido | `https://mostachoterex.github.io/AG-Trainer/` |
+| **Redirect URLs** | Lista extra de direcciones permitidas. `/**` significa "esta dirección y cualquier cosa debajo" (incluido `?code=...`) | `https://mostachoterex.github.io/AG-Trainer/**`, `http://localhost:5174/**`, `http://127.0.0.1:5174/**` |
+
+Todo esto está en `supabase/config.jsonc` (`site_url`, `additional_redirect_urls`). Para llevarlo al proyecto:
+
+1. Ejecuta `npm run db:migrate`. En el paso 2/3 (`config push`) la CLI muestra qué va a cambiar: deben salir solo `auth.additional_redirect_urls` y `auth.email.max_frequency`.
+2. Compruébalo en el panel, **Authentication → URL Configuration**: verás la Site URL y las tres Redirect URLs. Si falta alguna, agrégala ahí con **Add URL**.
+3. Prueba en local: `npm run dev`, abre `http://localhost:5174/#/recuperar`, pide el correo y **ábrelo en el mismo navegador**. Si el enlace te lleva a GitHub Pages en vez de a localhost, es que `http://localhost:5174/**` no está en Redirect URLs.
+4. Cuando exista `ag-trainer-prod`, repite los pasos 1 y 2 con ese proyecto enlazado.
+
+**Límite de correos del servidor de Supabase.** Sin configurar un SMTP propio, Supabase usa su servidor de correo de pruebas, que:
+
+- envía como máximo **2 correos por hora en todo el proyecto** (sumando recuperaciones, invitaciones, etc.); al pasarse, la app muestra "Se alcanzó el límite de correos por hora";
+- según varias guías, solo entrega a correos de los miembros del equipo de tu organización en Supabase. Con un solo entrenador que además es el dueño del proyecto, no molesta;
+- no permite cambiar las plantillas en el plan gratuito (por eso el correo llega en inglés);
+- no está pensado para producción: los correos pueden tardar o caer en spam.
+
+Para quitar esos límites hay que conectar un **SMTP propio** (Resend, Brevo, Postmark…) en **Project Settings → Authentication → SMTP Settings**. Entonces el límite pasa a 30 por hora (ajustable en **Authentication → Rate Limits**) y se pueden usar plantillas propias. Además, `max_frequency: "60s"` en `config.jsonc` impide pedir dos correos seguidos al mismo usuario en menos de un minuto, para que un doble clic no gaste el cupo.
+
+--------|--------|---------------------|
+| **Site URL** | Dirección "por defecto" de la app. Se usa si `redirectTo` falta o no está permitido | `https://mostachoterex.github.io/AG-Trainer/` |
+| **Redirect URLs** | Lista extra de direcciones permitidas. `/**` significa "esta dirección y cualquier cosa debajo" | `https://mostachoterex.github.io/AG-Trainer/**`, `http://localhost:5174/**`, `http://127.0.0.1:5174/**` |
+
+Todo esto ya está en `supabase/config.jsonc` (`site_url`, `additional_redirect_urls`, `email.template.recovery`). Para llevarlo al proyecto:
+
+1. Ejecuta `npm run db:migrate`. El paso 2/3 (`config push`) sube la configuración de Auth, incluida la plantilla del correo. La CLI te muestra las diferencias antes de aplicarlas.
+2. Compruébalo en el panel, **Authentication → URL Configuration**: verás la Site URL y las tres Redirect URLs. Si falta alguna, agrégala ahí con **Add URL**.
+3. Revisa **Authentication → Emails → Templates → Reset password** (en algunas versiones del panel se llama "Email Templates"). El cuerpo debe contener `?token_hash={{ .TokenHash }}&type=recovery`. Si ves la plantilla en inglés de Supabase, pega ahí el contenido de `supabase/templates/recovery.html` y guarda.
+4. Prueba en local: `npm run dev`, abre `http://localhost:5174/#/recuperar`, pide el correo, ábrelo y fija una contraseña nueva. Si el enlace te lleva a GitHub Pages en vez de a localhost, es que `http://localhost:5174/**` no está en Redirect URLs.
+5. Cuando exista `ag-trainer-prod`, repite los pasos 1 a 3 con ese proyecto enlazado.
+
+**Límite de correos del servidor de Supabase.** Sin configurar un SMTP propio, Supabase usa su servidor de correo de pruebas, que:
+
+- envía como máximo **2 correos por hora en todo el proyecto** (sumando recuperaciones, invitaciones, etc.); al pasarse, la app muestra "Se alcanzó el límite de correos por hora";
+- según varias guías, solo entrega a correos de los miembros del equipo de tu organización en Supabase. Con un solo entrenador que además es el dueño del proyecto, no molesta;
+- no está pensado para producción: los correos pueden tardar o caer en spam.
+
+Para quitar esos límites hay que conectar un **SMTP propio** (Resend, Brevo, Postmark…) en **Project Settings → Authentication → SMTP Settings**. Entonces el límite pasa a 30 por hora y se puede subir en **Authentication → Rate Limits**. Para AG Trainer hoy no hace falta. Además, `max_frequency: "60s"` en `config.jsonc` impide pedir dos correos seguidos al mismo usuario en menos de un minuto, para que un doble clic no gaste el cupo.
+
 ---
 
 ## 4. La base de datos y RLS, con ejemplos del esquema
@@ -237,3 +302,7 @@ En el panel, **SQL Editor**, ejecuta `select * from clients;`: verás todos los 
 | `violates foreign key constraint` al crear un caso | El cliente no existe o es de otro entrenador |
 | `db push` pide contraseña | Es la contraseña de la base de datos del Paso 1 |
 | La CLI dice que no estás autenticado | Repite `npx supabase login` |
+| El correo de recuperación lleva a GitHub Pages aunque lo pediste en local | Falta `http://localhost:5174/**` en **Authentication → URL Configuration → Redirect URLs** |
+| "Enlace no válido" al abrir el correo | Caducó (1 hora), ya se usó, o se abrió en otro navegador distinto al que lo pidió. Pide uno nuevo y ábrelo en el mismo |
+| `config push` falla con `entitlement_required` / `auth.email_templates` | El plan gratuito no deja cambiar plantillas sin SMTP propio. Deja comentado `email.template` en `config.jsonc` |
+| "Se alcanzó el límite de correos por hora" | El servidor de correo por defecto envía 2 por hora. Espera o configura un SMTP propio |

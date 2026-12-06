@@ -4,7 +4,10 @@ import { HashRouter, Navigate, NavLink, Outlet, Route, Routes } from "react-rout
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { useAuth } from "./features/auth/authContext";
+import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
 import { LoginPage } from "./features/auth/LoginPage";
+import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
+import { RESET_PASSWORD_ROUTE } from "./domain/authRedirect";
 import { ClientsPage } from "./features/clients/ClientsPage";
 import { ExercisesPage } from "./features/exercises/ExercisesPage";
 
@@ -17,6 +20,8 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/recuperar" element={<ForgotPasswordPage />} />
+          <Route path={RESET_PASSWORD_ROUTE} element={<ResetPasswordPage />} />
           <Route element={<RequireSession><Layout /></RequireSession>}>
             <Route path="/clientes" element={<ClientsPage />} />
             <Route path="/ejercicios" element={<ExercisesPage />} />
@@ -29,9 +34,11 @@ export default function App() {
 }
 
 function RequireSession({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, recovering } = useAuth();
   if (loading) return <p className="muted center">Cargando…</p>;
   if (!session) return <Navigate to="/login" replace />;
+  // La sesión de un enlace de recuperación sirve para fijar la contraseña, no para usar la app.
+  if (recovering) return <Navigate to={RESET_PASSWORD_ROUTE} replace />;
   return children;
 }
 

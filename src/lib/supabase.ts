@@ -15,6 +15,9 @@ export const supabase = supabaseConfigured
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        // PKCE: los enlaces de los correos vuelven con "?code=..." en vez de dejar los tokens
+        // en el "#", que HashRouter confundiría con una ruta. Ver src/domain/authRedirect.ts.
+        flowType: "pkce",
       },
     })
   : null;

@@ -170,8 +170,9 @@
     },
 
     // Store vector embeddings in S3 for large and durable datasets
+    // AG Trainer no usa Vector Buckets (función de pago); desactivado para coincidir con el proyecto.
     "vector": {
-      "enabled": true,
+      "enabled": false,
       "max_buckets": 10,
       "max_indexes": 5,
 
@@ -190,7 +191,13 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:5174", "http://127.0.0.1:5174"],
+    // AG Trainer: el enlace de "olvidé mi contraseña" vuelve a la raíz de la app con "?token_hash=..."
+    // o "?code=...". "/**" permite cualquier ruta y parámetros debajo de cada dirección.
+    "additional_redirect_urls": [
+      "https://mostachoterex.github.io/AG-Trainer/**",
+      "http://localhost:5174/**",
+      "http://127.0.0.1:5174/**"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -265,7 +272,8 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      // AG Trainer: 60 s evita que un doble clic gaste el cupo de correos por hora.
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -282,11 +290,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
+      // Plantilla propia de recuperación: DESACTIVADA. En el plan gratuito, Supabase no deja cambiar
+      // las plantillas mientras se use su servidor de correo por defecto (error entitlement_required).
+      // Se usa la plantilla por defecto, en inglés, que vuelve con "?code=..." (flujo PKCE).
+      // Cuando se configure un SMTP propio, descomenta este bloque (ver docs/SUPABASE.md, sección 3.1).
       // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
+      //   "recovery": {
+      //     "subject": "Recupera tu contraseña de AG Trainer",
+      //     "content_path": "./supabase/templates/recovery.html"
       //   }
       // },
 

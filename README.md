@@ -7,7 +7,7 @@ Aplicación para que el entrenador evalúe, prescriba y haga seguimiento del ent
 
 ## Estado
 
-Base del proyecto lista: login del entrenador, lista de clientes, biblioteca de 131 ejercicios, motor de decisión con tests y esquema completo del MVP en Supabase. Lo siguiente son las pantallas de caso, evaluación, protocolo, sesión, respuesta 24 h e informe.
+Base del proyecto lista: login del entrenador con recuperación de contraseña, lista de clientes, biblioteca de 131 ejercicios, motor de decisión con tests y esquema completo del MVP en Supabase. Lo siguiente son las pantallas de caso, evaluación, protocolo, sesión, respuesta 24 h e informe.
 
 ## Comandos
 

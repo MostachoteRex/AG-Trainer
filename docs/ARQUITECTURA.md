@@ -111,7 +111,7 @@ AG-Trainer/
    └─ e2e/         Playwright
 ```
 
-Se usa `HashRouter` (`#/clientes`), que funciona en GitHub Pages sin trucos de `404.html`. Rutas propuestas: `/login`, `/clientes`, `/clientes/:id` con subrutas `evaluacion`, `mapa`, `protocolo`, `sesiones`, `seguimiento`, `historial`, `antropometria`, `nutricion`, `informe`, y `/ejercicios` para la biblioteca. 
+Se usa `HashRouter` (`#/clientes`), que funciona en GitHub Pages sin trucos de `404.html`. Rutas propuestas: `/login`, `/recuperar` y `/nueva-contrasena` (recuperación de contraseña, ver docs/SUPABASE.md §3.1), `/clientes`, `/clientes/:id` con subrutas `evaluacion`, `mapa`, `protocolo`, `sesiones`, `seguimiento`, `historial`, `antropometria`, `nutricion`, `informe`, y `/ejercicios` para la biblioteca. 
 
 ---
 

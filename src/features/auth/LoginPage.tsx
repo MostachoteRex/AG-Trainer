@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { requireSupabase } from "../../lib/supabase";
 import { useAuth } from "./authContext";
 
@@ -36,6 +36,7 @@ export function LoginPage() {
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="primary" type="submit" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+        <Link to="/recuperar" className="muted">¿Olvidaste tu contraseña?</Link>
       </form>
     </main>
   );

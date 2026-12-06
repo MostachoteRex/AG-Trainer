@@ -28,6 +28,9 @@ button { cursor: pointer; }
 code { color: var(--blue); }
 
 /* Estructura */
+/* overflow-x: clip evita que un contenido más ancho que la pantalla genere desplazamiento
+   lateral; a diferencia de hidden, no rompe la cabecera fija (position: sticky). */
+html, body { overflow-x: clip; }
 .app { max-width: 1500px; margin: auto; padding: 18px; }
 .app > header {
   background: linear-gradient(135deg, #0c1c31, #0b1627);
@@ -126,6 +129,7 @@ tr:last-child td { border-bottom: 0; }
 /* Ejercicios */
 .exercise { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #091729; }
 .exercise h3 { margin: 0 0 5px; font-size: 15px; }
+.exercise, .exercise > div > div { min-width: 0; overflow-wrap: anywhere; }
 .exercise .meta { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
 .exercise.selected { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(56, 189, 248, .25); }
 .exthumb { border-radius: 10px; background: #0c1b30; object-fit: cover; flex: none; }

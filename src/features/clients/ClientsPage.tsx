@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { archiveClient, createClient, listClients } from "../../services/clientsService";
 import { GOALS, type Client, type Goal } from "../../types/domain";
 
@@ -9,6 +9,9 @@ export function ClientsPage() {
   const [dni, setDni] = useState("");
   const [goal, setGoal] = useState<Goal>("Recomposición corporal");
   const [consent, setConsent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // El estado `saving` tarda un render en aplicarse; el ref corta en seco un segundo toque inmediato.
+  const savingRef = useRef(false);
 
   const reload = useCallback(
     () =>
@@ -24,6 +27,9 @@ export function ClientsPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     setError(null);
     try {
       await createClient({ full_name: fullName, dni, birth_date: null, goal, phase: "Evaluación inicial", notes: "", consent });
@@ -33,6 +39,9 @@ export function ClientsPage() {
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo crear el cliente.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -75,7 +84,9 @@ export function ClientsPage() {
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             El cliente autoriza el tratamiento de sus datos de salud (Ley 1581 de 2012)
           </label>
-          <button className="btn primary" type="submit">Añadir cliente</button>
+          <button className="btn primary" type="submit" disabled={saving} aria-busy={saving}>
+            {saving ? "Guardando…" : "Añadir cliente"}
+          </button>
         </div>
       </form>
 
